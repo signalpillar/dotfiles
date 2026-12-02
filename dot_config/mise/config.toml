@@ -7,7 +7,8 @@ awscli = "latest"
 babashka = "latest"
 bun = "latest"
 chezmoi = "latest"
-cmake = "3.31.5"
+# Linux only. macOS uses the Homebrew cmake formula, which has no CMake.app bundle.
+cmake = { version = "3.31.5", os = ["linux"] }
 "github:google-antigravity/antigravity-cli" = "latest"
 direnv = "latest"
 dive = "latest"

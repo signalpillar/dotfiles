@@ -15,6 +15,7 @@ brew "neovim"
 # retained and validated independently of formula transitions.
 brew "emacs-plus@32"
 brew "gcc"
+brew "cmake"
 brew "libgccjit"
 brew "tmux"
 brew "reattach-to-user-namespace"

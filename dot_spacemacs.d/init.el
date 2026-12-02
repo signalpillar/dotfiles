@@ -1236,6 +1236,9 @@ backticks make `markdown-match-code' expensive."
    '(org-block-begin-line ((t (:inherit fixed-pitch))))
    '(org-block-end-line ((t (:inherit fixed-pitch))))
    '(org-code ((t (:inherit fixed-pitch))))
+   ;; org-indent inherits org-hide only. variable-pitch-mode then draws
+   ;; those spaces in the proportional font, and the virtual indent collapses.
+   '(org-indent ((t (:inherit (org-hide fixed-pitch)))))
    '(org-table ((t (:inherit fixed-pitch))))
    '(org-verbatim ((t (:inherit fixed-pitch))))
    '(markdown-code-face ((t (:inherit fixed-pitch))))
