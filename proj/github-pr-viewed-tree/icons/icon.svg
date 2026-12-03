@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#24292f"/>
+  <!-- file tree: viewed rows dimmed, last row pending -->
+  <rect x="22" y="26" width="10" height="10" rx="2.5" fill="#8b949e"/>
+  <rect x="40" y="27" width="40" height="8" rx="4" fill="#8b949e"/>
+  <rect x="34" y="50" width="10" height="10" rx="2.5" fill="#8b949e"/>
+  <rect x="52" y="51" width="28" height="8" rx="4" fill="#8b949e"/>
+  <rect x="34" y="74" width="10" height="10" rx="2.5" fill="#f0f6fc"/>
+  <rect x="52" y="75" width="34" height="8" rx="4" fill="#f0f6fc"/>
+  <!-- progress bar -->
+  <rect x="22" y="100" width="84" height="8" rx="4" fill="#484f58"/>
+  <rect x="22" y="100" width="56" height="8" rx="4" fill="#3fb950"/>
+  <!-- check -->
+  <path d="M84 40 l9 9 l17 -19" fill="none" stroke="#3fb950" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

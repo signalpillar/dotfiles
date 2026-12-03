@@ -3,6 +3,19 @@
   "name": "GitHub PR Viewed Tree",
   "version": "0.1.0",
   "description": "Marks files you ticked as Viewed in the GitHub pull request file tree. No API token.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "GitHub PR Viewed Tree",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
   "permissions": ["storage"],
   "content_scripts": [
     {

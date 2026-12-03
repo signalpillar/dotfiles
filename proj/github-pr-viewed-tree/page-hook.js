@@ -19,6 +19,8 @@
     return undefined;
   }
 
+  const num = (v) => (Number.isInteger(v) && v >= 0 ? v : undefined);
+
   function extract(root) {
     const out = [];
     const seen = new Set();
@@ -30,11 +32,15 @@
       seen.add(o);
       if (!Array.isArray(o)) {
         const viewed = viewedOf(o);
-        if (viewed !== undefined) {
+        const add = num(o.additions ?? o.linesAdded ?? o.addedLines);
+        const del = num(o.deletions ?? o.linesDeleted ?? o.linesRemoved ?? o.deletedLines);
+        if (viewed !== undefined || (add !== undefined && del !== undefined)) {
           const path = o.path ?? o.filePath ?? o.newPath ?? o.headPath;
           const digest = o.pathDigest ?? o.digest ?? o.pathSha;
-          if (typeof digest === "string" && HEX64.test(digest)) out.push({ hash: digest, viewed });
-          else if (typeof path === "string" && path) out.push({ path, viewed });
+          const e = { viewed, add, del };
+          if (typeof path === "string" && path) e.path = path;
+          if (typeof digest === "string" && HEX64.test(digest)) e.hash = digest;
+          if (e.path || e.hash) out.push(e);
         }
       }
       for (const k in o) {
