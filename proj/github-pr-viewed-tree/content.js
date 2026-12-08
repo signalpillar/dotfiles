@@ -15,6 +15,8 @@
   let paths = new Map(); // hash -> file path (from page data / tree labels)
   let folders = new Map(); // folder path -> Set of leaf hashes seen while expanded
   let stats = new Map(); // hash -> [additions, deletions]
+  let live = new Set(); // hashes whose Viewed toggle is rendered: the DOM is the truth for them
+  let folderFiles = new WeakMap(); // folder row element -> Set of leaf hashes last seen expanded
   const hashCache = new Map();
 
   const debug = (...a) => {
@@ -39,7 +41,9 @@
 
   function set(hash, v, t = Date.now()) {
     const cur = map.get(hash);
-    if (cur && (cur.t > t || cur.v === v)) return false;
+    if (t === Infinity) t = Date.now(); // rendered toggle: always wins
+    else if (cur && cur.t > t) return false;
+    if (cur && cur.v === v) return false;
     map.set(hash, { v, t });
     return true;
   }
@@ -109,6 +113,7 @@
 
   async function scanToggles() {
     let changed = false;
+    const seen = new Set();
     for (const t of document.querySelectorAll(TOGGLES)) {
       const box = t.closest('[id^="diff-"]');
       let hash = box && box.id.match(DIFF_ID)?.[1];
@@ -119,10 +124,12 @@
       }
       if (!hash) continue;
       const v = t instanceof HTMLInputElement ? t.checked : t.getAttribute("aria-pressed") === "true";
-      changed = set(hash, v) || changed;
+      seen.add(hash);
+      changed = set(hash, v, Infinity) || changed;
       const s = domStats(box || p || t.parentElement);
       if (s) changed = setStats(hash, s) || changed;
     }
+    live = seen;
     if (changed) save();
   }
 
@@ -142,19 +149,26 @@
   }
 
   // Collapsed folders render no children in GitHub's React tree, so folder
-  // state is computed here, not with CSS :has(). Files under a folder are
-  // those seen inside it while expanded plus known paths with its prefix.
+  // state is computed here, not with CSS :has(). An expanded folder uses
+  // exactly its rendered leaves; a collapsed one reuses what was seen on the
+  // same row element (or same path) while expanded, plus known paths under it.
   function renderFolders() {
     let dimmed = 0;
     for (const row of document.querySelectorAll('[role="treeitem"][aria-expanded]')) {
       const key = treePath(row);
-      const files = folders.get(key) || new Set();
-      for (const leaf of row.querySelectorAll('[role="treeitem"]:not([aria-expanded])')) {
-        const h = leaf.getAttribute("data-prv-hash");
-        if (h) files.add(h);
+      let files;
+      if (row.getAttribute("aria-expanded") === "true") {
+        files = new Set();
+        for (const leaf of row.querySelectorAll('[role="treeitem"]:not([aria-expanded])')) {
+          const h = leaf.getAttribute("data-prv-hash");
+          if (h) files.add(h);
+        }
+        folderFiles.set(row, files);
+        if (key) folders.set(key, files);
+      } else {
+        files = new Set(folderFiles.get(row) || (key && folders.get(key)) || []);
+        if (key) for (const [h, path] of paths) if (path.startsWith(key + "/")) files.add(h);
       }
-      folders.set(key, files);
-      for (const [h, path] of paths) if (path.startsWith(key + "/")) files.add(h);
       const viewed = files.size > 0 && [...files].every((h) => map.get(h)?.v);
       if (viewed) dimmed++;
       if (viewed && row.getAttribute("data-prv-folder") !== "viewed") row.setAttribute("data-prv-folder", "viewed");
@@ -263,6 +277,8 @@
         paths = new Map();
         folders = new Map();
         stats = new Map();
+        live = new Set();
+        folderFiles = new WeakMap();
         if (!pr) {
           renderProgress();
           return;
@@ -284,14 +300,12 @@
     for (const { hash, path, viewed, add, del } of e.data.entries) {
       const h = typeof hash === "string" && HEX64.test(hash) ? hash : typeof path === "string" ? await hashPath(path) : null;
       if (h && typeof path === "string" && path) paths.set(h, path);
-      if (h && typeof viewed === "boolean") changed = set(h, viewed, t) || changed;
+      if (h && typeof viewed === "boolean" && !live.has(h)) changed = set(h, viewed, t) || changed;
       if (h && Number.isInteger(add) && Number.isInteger(del)) changed = setStats(h, [add, del]) || changed;
     }
     debug(e.data.source, e.data.entries.length, "entries");
-    if (changed) {
-      save();
-      render();
-    }
+    if (changed) save();
+    schedule(); // rescan rendered toggles so stale page data never sticks
   });
 
   if (pr) load(pr);

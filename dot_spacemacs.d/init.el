@@ -1213,6 +1213,43 @@ before packages are loaded."
     (when (display-graphic-p)
       (variable-pitch-mode 1)))
 
+  (defun my/markdown-fixed-pitch-code ()
+    "Use the fixed-pitch family on Markdown code faces.
+Native code-block fontification copies `font-lock' faces onto the
+fence. Those faces inherit `default'. `variable-pitch-mode' remaps
+`default' to the proportional font, and that face is listed before
+`markdown-code-face'."
+    (when (display-graphic-p)
+      (let ((family (face-attribute 'fixed-pitch :family nil 'default)))
+        (dolist (face '(font-lock-builtin-face
+                        font-lock-comment-delimiter-face
+                        font-lock-comment-face
+                        font-lock-constant-face
+                        font-lock-doc-face
+                        font-lock-function-name-face
+                        font-lock-keyword-face
+                        font-lock-preprocessor-face
+                        font-lock-string-face
+                        font-lock-type-face
+                        font-lock-variable-name-face
+                        font-lock-warning-face
+                        font-lock-bracket-face
+                        font-lock-delimiter-face
+                        font-lock-escape-face
+                        font-lock-function-call-face
+                        font-lock-misc-punctuation-face
+                        font-lock-number-face
+                        font-lock-operator-face
+                        font-lock-property-name-face
+                        font-lock-property-use-face
+                        font-lock-punctuation-face
+                        font-lock-regexp-face
+                        font-lock-variable-use-face
+                        markdown-pre-face
+                        markdown-language-keyword-face
+                        markdown-language-info-face))
+          (face-remap-add-relative face (list :family family))))))
+
   (defun my/markdown-defer-jit-lock-on-tables ()
     "Defer jit-lock in buffers with large GFM tables.
 TTY scroll fontifies each new window. Table rows with many
@@ -1228,6 +1265,7 @@ backticks make `markdown-match-code' expensive."
   (add-hook 'org-mode-hook #'my/enable-document-variable-pitch)
   (add-hook 'org-mode-hook (lambda () (org-superstar-mode 1)))
   (add-hook 'markdown-mode-hook #'my/enable-document-variable-pitch)
+  (add-hook 'markdown-mode-hook #'my/markdown-fixed-pitch-code)
   (add-hook 'markdown-mode-hook #'my/markdown-defer-jit-lock-on-tables)
 
   (custom-set-faces
