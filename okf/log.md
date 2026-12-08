@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-08
+
+* **Fix**: `dot_spacemacs.d/init.el` remaps Markdown `font-lock` faces to the `fixed-pitch` family. Native code-block fontification inherited the proportional `default` face. `architecture/emacs-fonts` records the hook.
+
 ## 2026-10-23
 
 * **Update**: `Brewfile` installs the `simplenote` cask (Electron build). The `overview` concept needs no change.

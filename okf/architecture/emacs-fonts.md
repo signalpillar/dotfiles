@@ -74,6 +74,16 @@ Open an Org or Markdown buffer in a GUI frame to verify the result.
 
 Code, tables, and inline code remain fixed pitch.
 
+## Markdown fenced code
+
+Spacemacs sets `markdown-fontify-code-blocks-natively` to `t`.
+A tagged fence then uses the language mode's `font-lock` faces.
+Those faces inherit `default`.
+`variable-pitch-mode` remaps `default` to the proportional font.
+Emacs lists that face before `markdown-code-face`, so the proportional family wins.
+`my/markdown-fixed-pitch-code` remaps those faces to the `fixed-pitch` family.
+The function runs from `markdown-mode-hook`.
+
 ## Org emphasis
 
 Keep `org-fontify-emphasized-text` at `t` so Org emphasis faces attach in TTY frames.
