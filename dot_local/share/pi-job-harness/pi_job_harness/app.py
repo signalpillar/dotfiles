@@ -5507,6 +5507,9 @@ def cmd_loop(args: argparse.Namespace) -> None:
     print(render_loop_packet(type_name, oneline=getattr(args, "oneline", False)))
 
 
+NATIVE_MESSAGING_HARNESSES = frozenset({"empryo"})
+"""Harnesses with built-in agent messaging; boot tells them to skip `pi-job msg`."""
+
 BOOT_PLACEHOLDERS = ("TASK", "SLICE", "OWNER")
 """Bare uppercase tokens a loop packet leaves for the spawner to resolve."""
 
@@ -5532,6 +5535,8 @@ def render_worker_boot(
     plan_file: Path,
     claim_step: str | None,
     oneline: bool = False,
+    harness: str = "",
+    manager_ref: str = "",
 ) -> str:
     """Pure: the worker packet with identity, plan path, and worktrees resolved.
 
@@ -5562,6 +5567,12 @@ def render_worker_boot(
         worktree = work.get("worktree")
         if worktree:
             context.append(f"- Worktree[{repo_name}]: {worktree}")
+    if harness in NATIVE_MESSAGING_HARNESSES or manager_ref:
+        target = f" to {manager_ref}" if manager_ref else " to the manager"
+        context.append(
+            f"- Messaging: use your harness's native agent messaging{target} for questions, "
+            "blockers and the done report; do not use `pi-job msg` (it overrides the Send/read lines above)."
+        )
     body = packet + "\n" + "\n".join(context)
     if oneline:
         return " ".join(body.split())
@@ -5583,6 +5594,7 @@ def cmd_boot(args: argparse.Namespace) -> None:
         None,
     )
     claim_step = claim_position(task, claim).step if claim else None
+    harness = (args.harness or (claim.harness if claim else "") or os.environ.get("PI_JOB_HARNESS") or "").strip()
     print(
         render_worker_boot(
             task_label=task_display_ref(store, args.layout),
@@ -5591,6 +5603,8 @@ def cmd_boot(args: argparse.Namespace) -> None:
             plan_file=slice_plan_file(task_file, task_slice.key),
             claim_step=claim_step,
             oneline=args.oneline,
+            harness=harness,
+            manager_ref=(args.manager_ref or "").strip(),
         )
     )
 
@@ -6440,6 +6454,8 @@ def main(layout: PiJobLayout | None = None) -> None:
     )
     boot.add_argument("--slice", required=True, help="slice key this worker owns")
     boot.add_argument("--owner", required=True, help="claim owner identity for this worker")
+    boot.add_argument("--harness", help="worker harness (e.g. empryo); defaults to the claim's harness, then $PI_JOB_HARNESS")
+    boot.add_argument("--manager-ref", dest="manager_ref", help="native manager endpoint, e.g. an Empryo tab id; implies native messaging")
     boot.add_argument(
         "--oneline",
         action="store_true",

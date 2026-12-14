@@ -52,14 +52,14 @@ Given a YAML task file and `profile.yaml`, it can:
 - `set-project` / `set-context` / `set-plan-note` / `add-decision` / `set-slice` / `block-slice` / `unblock-slice` / `set-step-note` / `set-slice-note` / `set-source` / `acknowledge-edit` - write task metadata and product/scope decisions without hand-editing the store
 - `status` / `plan [--slice KEY] [--show-done]` / `show` - report where the work is, the Ready frontier, and slice detail
   (`plan` lists slices only, hiding done/skipped slices and all steps unless `--slice` or `--show-done`; `status` also reports `Structure: ok` or a non-fatal `Structure: invalid` line from slice template lint; warns on oversized notes / large files)
-- `msg --to manager|slice:KEY --note TEXT` - send a durable task-scoped message; `msg --read --to ADDRESS` prints and acknowledges it
+- `msg --to manager|slice:KEY --note TEXT` - fallback for harnesses without native agent messaging (tmux workers); send a durable task-scoped message; `msg --read --to ADDRESS` prints and acknowledges it
 - `show` / `show --slice KEY` / `show --full` / `show --short` / `show --work-first` / `show --graph` - tree view (compact by default), optional models, collapsed consecutive done names, current step only, work-first reorder (open on top newest-touched first; done/skipped last newest-completed first), Mermaid depends_on graph for termaid stdin, or a slice-local detail view (goal, notes, steps, repo_work)
 - `markdown` / `markdown --chronological` / `markdown --summary` / `markdown --slice KEY` - read-only Markdown preview on stdout (works without orchestration init; never mutates the store)
 - `stats` / `report --since YYYY-MM-DD` - read-only markdown (or `--json`) from store execution / repo_work; optional `-o PATH` writes without printing
 - `loop` - print a named `loop_packets` entry with its profile sections, without `--task`
   `loop` selects `manager`; `loop --worker` selects `worker`; `loop --type NAME` selects any exact profile key.
   `loop --oneline` collapses the packet to one physical line for terminal injectors that replay a newline as a prompt submit (`tmux send-keys`).
-- `boot --slice KEY --owner ID` - print the ready-to-inject worker prompt: the `worker` packet with `TASK` / `SLICE` / `OWNER` resolved, plus slice title, plan path, claimed step, and recorded worktrees. Refuses an unknown or terminal slice. Use it instead of a hand-written boot file.
+- `boot --slice KEY --owner ID` - print the ready-to-inject worker prompt: the `worker` packet with `TASK` / `SLICE` / `OWNER` resolved, plus slice title, plan path, claimed step, and recorded worktrees. `--harness NAME` (default: claim harness, then `$PI_JOB_HARNESS`) and `--manager-ref ID` add a Messaging line: for harnesses with native agent messaging (`empryo`) the worker uses it, not `msg`, for manager contact. Refuses an unknown or terminal slice. Use it instead of a hand-written boot file.
 - `instruction` - emit a deterministic packet for the claim's derived active step (pick-next when exhausted; blocked slice is not pick-next)
 - `claim` / `release` - take or drop an owned claim on a Ready slice (`orchestration.cursors[]`).
 - `claim --harness NAME --session-ref REF` links the slice to the owning harness session for later review.

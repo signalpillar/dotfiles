@@ -494,6 +494,8 @@ loop_packets:
     Do not pick-next or execute slice steps as manager.
 
     Inbox: on every tick run pi-job --task TASK msg --read --to manager even when status shows Inbox: <none>.
+    Also drain native messages: if your harness has built-in agent messaging (Empryo link tool), read them every tick and dispose them like inbox messages.
+    Workers booted with a native manager endpoint use it, not pi-job msg; use pi-job msg to/from tmux workers without one.
   worker: |-
     ROLE: slice worker orchestrator. SCOPE: OWNER, SLICE, TASK only. Forbidden: claim other slices; pick-next; manage tmux session/windows; ask which repo.
     Loop: read pi-job --task TASK msg --read --to slice:SLICE, then run pi-job --task TASK instruction --owner OWNER; start when the packet requires; execute the current step; finish with evidence; repeat until this slice is terminal.
@@ -505,6 +507,7 @@ loop_packets:
     Do not ask the user in the pane for those facts.
     Send: pi-job --task TASK msg --to manager --note '<question>'.
     Then wait and read: pi-job --task TASK msg --read --to slice:SLICE.
+    If your harness has native agent messaging (it names a manager endpoint or tab id, e.g. Empryo link tool), use it for questions, blockers and the done report; do not use pi-job msg. Otherwise use pi-job msg.
     Do not add-decision for this slice's code, plan, or run mechanics.
     On doubt about a task-goal fact, ask the manager; wait for add-decision, slice plan, or wiki.
     Do not report a decision count as progress.

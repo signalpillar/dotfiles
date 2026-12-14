@@ -141,7 +141,7 @@ Prefer packet guidance. Typical shape:
 - `status` | `plan` | `markdown [--slice SLICE_KEY] [--with-decisions]` | `show [--short] [--slice SLICE_KEY]` | `instruction`
 - Subagent-owned steps: the packet orders `markdown --slice --with-decisions` first for binding `## Decisions`
 - Interrupt/RCA while a claim is parked: `investigate` / `add-finding` (appends `.plans/_findings.md`); do not release/claim-hop unless needed
-- Cross-agent contact: `msg --to manager|slice:KEY --note TEXT`; consume with `msg --read --to ADDRESS`
+- Cross-agent contact: if your harness has native agent messaging (Empryo `link`; `boot --harness empryo --manager-ref ID` says so), use it for questions, blockers and the done report, not `pi-job msg`. Otherwise (tmux workers): `msg --to manager|slice:KEY --note TEXT`; consume with `msg --read --to ADDRESS`
 - Do not dump the whole task document into context
 
 Writes: use mutation commands from `pi-job --help` only (never hand-edit the store).

@@ -28,7 +28,7 @@ If this skill and the packet disagree on content, this skill wins.
 Run these steps in order.
 
 1. Run `pi-job --task TASK status` and `show --short`.
-2. Run `msg --read --to manager`. Give every message one disposition.
+2. Run `msg --read --to manager`, and drain native harness messages (Empryo `link`) too. Give every message one disposition.
 3. Run the watch pass.
 4. Triage every live worker.
 5. Land every merged PR.
@@ -42,7 +42,7 @@ Process messages before pane triage.
 Judge each message against work in progress.
 Search status, show, slice plans, findings, live claims, and cited artifacts.
 Repeating the worker summary is not verification.
-Reply with `msg --to slice:KEY --note TEXT` when the evidence answers.
+Reply with `msg --to slice:KEY --note TEXT` when the evidence answers; reply over the native channel to workers booted with `--manager-ref`.
 Classify an unexplained mismatch as technical, environmental, known gap, or product ambiguity.
 Ask the user only for product ambiguity. Then relay the answer to the slice.
 Do not turn an unexplained failure into a user decision.

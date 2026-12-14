@@ -9827,6 +9827,17 @@ def test_boot_resolves_worker_placeholders_and_store_context() -> None:
         assert len(collapsed.splitlines()) == 1
 
 
+def test_boot_native_messaging_harness() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        task = Path(tmp) / "boot-native.yaml"
+        write_task_yaml(task, standard_fixture_mapping())
+        base = [str(PI_JOB), "--task", str(task), "boot", "--slice", "second-slice", "--owner", "w1"]
+        assert_not_contains(run(*base).stdout, "- Messaging:")
+        out = run(*base, "--harness", "empryo", "--manager-ref", "tab:abc").stdout
+        assert_contains(out, "- Messaging: use your harness's native agent messaging to tab:abc")
+        assert_contains(run(*base, "--harness", "empryo").stdout, "do not use `pi-job msg`")
+
+
 def test_boot_reports_worktree_and_missing_claim() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         task = Path(tmp) / "boot-claim.yaml"
@@ -11121,6 +11132,7 @@ def main() -> None:
     test_loop_worker_prints_slice_worker_boot()
     test_loop_keeps_profile_sections_and_oneline_collapses_them()
     test_boot_resolves_worker_placeholders_and_store_context()
+    test_boot_native_messaging_harness()
     test_boot_reports_worktree_and_missing_claim()
     test_boot_refuses_unknown_and_terminal_slice()
     test_boot_requires_task()
