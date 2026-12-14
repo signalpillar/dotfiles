@@ -120,6 +120,35 @@ class RecordChannelsDocument(StrictDocument):
     blurbs: dict[str, str] = Field(description="One-line blurbs keyed by channel id for RECORD RESULTS packets.")
 
 
+class RequiredSkillDocument(StrictDocument):
+    """Skill a step must load. The harness resolves the file; profile text does not."""
+
+    key: str = Field(description="Skill directory name under ~/.agents/skills. Not a path.")
+    owns: str = Field(description="What this skill owns. Printed on LOAD BEFORE ACTING and AHEAD.")
+    when: str | None = Field(default=None, description="When to load it, printed after the resolved path.")
+    hold: str | None = Field(
+        default=None,
+        description=(
+            "Warning printed on AHEAD while this step is still later in the slice. "
+            "Example: Do not open a PR before this step."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def validate_skill(self) -> RequiredSkillDocument:
+        if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", self.key) is None:
+            raise ValueError(
+                f"required skill key must be a kebab-case skill name, not a path, got {self.key!r}"
+            )
+        if not self.owns.strip():
+            raise ValueError(f"required skill {self.key!r} must say what it owns")
+        if self.when is not None and not self.when.strip():
+            raise ValueError(f"required skill {self.key!r} has an empty when")
+        if self.hold is not None and not self.hold.strip():
+            raise ValueError(f"required skill {self.key!r} has an empty hold")
+        return self
+
+
 class StepKindDocument(StrictDocument):
     """Live execution contract looked up by persisted step key."""
 
@@ -135,6 +164,14 @@ class StepKindDocument(StrictDocument):
         description="Step key whose recorded executor model must differ from this step's model.",
     )
     validators: list[str] = Field(default_factory=list, description="Evidence checks shown to the orchestrator.")
+    required_skills: list[RequiredSkillDocument] = Field(
+        default_factory=list,
+        description=(
+            "Skills instruction prints under LOAD BEFORE ACTING. "
+            "The harness resolves each key to ~/.agents/skills/<key>/SKILL.md. "
+            "The same entries drive the AHEAD preview of later steps."
+        ),
+    )
     skip_rule: str | None = Field(default=None, description="Condition under which the step may be skipped.")
     guidance: str | None = Field(default=None, description="Deterministic execution guidance included in instructions.")
     next_action: str | None = Field(
@@ -145,6 +182,21 @@ class StepKindDocument(StrictDocument):
         ),
     )
     artifact_gates: list[ArtifactGateDocument] = Field(default_factory=list, description="Artifacts required by this step.")
+
+    @model_validator(mode="after")
+    def validate_required_skills(self) -> StepKindDocument:
+        seen: list[str] = []
+        duplicates: list[str] = []
+        for skill in self.required_skills:
+            if skill.key in seen:
+                duplicates.append(skill.key)
+            else:
+                seen.append(skill.key)
+        if duplicates:
+            raise ValueError(
+                f"step kind {self.key!r} repeats required_skills: {', '.join(duplicates)}"
+            )
+        return self
 
 
 class SlicePoliciesDocument(StrictDocument):

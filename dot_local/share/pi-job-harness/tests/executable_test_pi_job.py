@@ -4978,6 +4978,117 @@ def test_edit_code_guidance_requires_volod_style_before_edit() -> None:
         raise AssertionError(
             f"edit-code validators must include volod-style-loaded-before-first-edit: {validators}"
         )
+    skill_keys = [skill["key"] for skill in kind.get("required_skills") or []]
+    if skill_keys != ["share-with-team", "decision-review-deck", "volod-style"]:
+        raise AssertionError(f"edit-code required_skills: {skill_keys}")
+
+
+def test_instruction_load_before_acting_uses_absolute_skill_paths() -> None:
+    """Skill files resolve under ~/.agents/skills, not a worktree-relative skills/ path."""
+
+    with tempfile.TemporaryDirectory() as tmp:
+        task = Path(tmp) / "edit-code-skills.yaml"
+        task.write_text(subagent_instruction_yaml_task(), encoding="utf-8")
+        instruction = run(str(PI_JOB), "--task", str(task), "instruction", "--current").stdout
+        if "LOAD BEFORE ACTING:" not in instruction:
+            raise AssertionError("instruction missing LOAD BEFORE ACTING")
+        block = instruction.split("LOAD BEFORE ACTING:", 1)[1].split("\nGuidance:", 1)[0]
+        home = Path.home()
+        for skill_key in ("share-with-team", "decision-review-deck", "volod-style"):
+            path = home / ".agents" / "skills" / skill_key / "SKILL.md"
+            assert_contains(block, f"- {skill_key}: {path}")
+        if "~" in block:
+            raise AssertionError(f"LOAD BEFORE ACTING must be absolute, got: {block}")
+        assert_contains(instruction, "AHEAD: none")
+
+
+def test_instruction_ahead_names_share_with_team_before_that_step() -> None:
+    """A later hold stays visible even when share-with-team is past the three-step window."""
+
+    with tempfile.TemporaryDirectory() as tmp:
+        task = Path(tmp) / "ahead.yaml"
+        write_task_yaml(
+            task,
+            {
+                "title": "Ahead preview",
+                "status": "in_progress",
+                "orchestration": {
+                    "cursors": [claim_dict("ship")],
+                    "policy": _orchestration_policy(),
+                },
+                "plan": {
+                    "note": "",
+                    "slices": [{
+                        "key": "ship",
+                        "kind": "implement",
+                        "title": "Ship",
+                        "goal": "Preview later skills",
+                        "status": "in_progress",
+                        "note": "",
+                        "steps": [
+                            {"key": "code-review", "title": "Review", "status": "planned", "note": ""},
+                            {"key": "verify", "title": "Verify", "status": "planned", "note": ""},
+                            {"key": "vulnerability-scan", "title": "Scan", "status": "planned", "note": ""},
+                            {"key": "update-task-file", "title": "Update", "status": "planned", "note": ""},
+                            {"key": "share-with-team", "title": "Share", "status": "planned", "note": ""},
+                            {"key": "wait-for-feedback", "title": "Wait", "status": "planned", "note": ""},
+                        ],
+                        "final_steps": [],
+                    }],
+                },
+            },
+        )
+        instruction = run(str(PI_JOB), "--task", str(task), "instruction", "--current").stdout
+        ahead = instruction.split("\nAHEAD\n", 1)[1].split("\nRECORD RESULTS\n", 1)[0]
+        assert_contains(
+            ahead,
+            "NEXT: share-with-team (skill: share-with-team; owns PR body, branch name, ticket). "
+            "Do not open a PR before this step.",
+        )
+        assert_contains(ahead, "NEXT: verify — Verify")
+        assert_contains(ahead, "NEXT: vulnerability-scan — Run an independent vulnerability scan")
+        assert_contains(ahead, "NEXT: update-task-file — Update this task file")
+        assert_not_contains(ahead, "wait-for-feedback")
+        verify_at = ahead.index("NEXT: verify")
+        scan_at = ahead.index("vulnerability-scan")
+        update_at = ahead.index("update-task-file")
+        share_at = ahead.index("NEXT: share-with-team")
+        if not (verify_at < scan_at < update_at < share_at):
+            raise AssertionError(f"AHEAD order drifted: {ahead}")
+        load = instruction.split("LOAD BEFORE ACTING:", 1)[1].split("\nGuidance:", 1)[0]
+        volod = Path.home() / ".agents" / "skills" / "volod-style" / "SKILL.md"
+        audit = Path.home() / ".agents" / "skills" / "test-audit" / "SKILL.md"
+        assert_contains(load, f"- volod-style: {volod}")
+        assert_contains(load, f"- test-audit: {audit}")
+
+
+def test_profile_rejects_path_as_required_skill_key() -> None:
+    module = load_pi_job_module()
+    profile = module.load_yaml_mapping(module.PROFILE, label="execution profile")
+    profile["step_kinds"]["verify"]["required_skills"] = [
+        {"key": "skills/volod-style/SKILL.md", "owns": "the coding bar"},
+    ]
+    try:
+        module.ProfileDocument.model_validate(profile)
+    except module.ValidationError as exc:
+        assert_contains(str(exc), "kebab-case")
+    else:
+        raise AssertionError("profile accepted a path as a required skill key")
+
+
+def test_profile_rejects_duplicate_required_skill() -> None:
+    module = load_pi_job_module()
+    profile = module.load_yaml_mapping(module.PROFILE, label="execution profile")
+    profile["step_kinds"]["verify"]["required_skills"] = [
+        {"key": "volod-style", "owns": "the coding bar"},
+        {"key": "volod-style", "owns": "the coding bar"},
+    ]
+    try:
+        module.ProfileDocument.model_validate(profile)
+    except module.ValidationError as exc:
+        assert_contains(str(exc), "repeats required_skills")
+    else:
+        raise AssertionError("profile accepted a duplicate required skill")
 
 
 def test_wait_for_feedback_guidance_names_review_loop() -> None:

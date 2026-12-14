@@ -6,6 +6,7 @@
 * **Fix**: `dot_spacemacs.d/init.el` keeps the `fixed-pitch` family across theme switches. Spacemacs core leaves `ignore-defface` in the new-frame default of `fixed-pitch`, and each `disable-theme` merges it into every frame. After `SPC T n`, Org indent, blocks and code used the proportional font. `my/fontaine-sync-new-frame-fixed-pitch` copies the preset family into that default. `architecture/emacs-fonts` records the cause.
 * **Fix**: `dot_spacemacs.d/init.el` keeps Org list structure in the fixed-pitch family. `variable-pitch-mode` drew leading spaces and list markers in the proportional font, so nested lists collapsed and wrapped rows missed their first-line text. The new `my/org-fixed-pitch-structure` hook, an `org-hide` face and two `org-superstar` list faces fix it. `architecture/emacs-fonts` records the Org indent layers.
 * **Fix**: `dot_spacemacs.d/init.el` loads `treesit` before it adds the Python grammar recipe, and pins `tree-sitter-python` `v0.20.2`. The recipe variable is unbound until that load, so startup signalled "Cannot find recipe for this language". This Emacs accepts grammar ABI 13 only. A newer tag builds ABI 15 and stays unloadable.
+* **Update**: pi-job `grill` and `grill-plan` use `grill-with-docs` in place of `grill-me`. `required_skills` also lists `grilling` and `domain-modeling`, because `grill-with-docs` only delegates to them. Settled terms go to `CONTEXT.md` and ADRs go to `docs/adr/` in the target repo. The `implement-slice` skill and the harness README match. `overview` needs no change.
 
 ## 2026-12-08
 
@@ -27,6 +28,10 @@
 ## 2026-11-05
 
 * **Update**: `AGENTS.md`. When text names a skill, read `~/.agents/skills/<name>/SKILL.md` and follow it. A caller summary is not the skill.
+* **Update**: `share-with-team` stops before code and requires `decision-review-deck` to be read, not paraphrased.
+* **Update**: `lets-do-the-job` no longer restates the share-with-team ticket or PR template.
+* **Update**: pi-job `plan_and_grill_guardrail` and `edit-code` point at that early section before the first edit. The share-with-team packet no longer asks for a PR template choice. `overview` and `architecture/global-agent-skills` need no change.
+* **Update**: pi-job `instruction` prints `LOAD BEFORE ACTING` with absolute skill paths from each step's `required_skills`, and an `AHEAD` preview of the next unfinished steps. `share-with-team` owns the PR body and tells the worker not to open a PR before that step.
 
 ## 2026-10-23
 

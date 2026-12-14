@@ -46,12 +46,8 @@ artifact_rules:
     guardrails:
       - invoke share-with-team once per repository changed
       - reconcile against repos already shared; do not double-open a ticket or PR for an already-shared repo
-      - use the share-with-team ticket template (skills/share-with-team/SKILL.md § Ticket)
-      - |-
-        The share-with-team skill owns PR prose and the template choice
-        (skills/share-with-team/SKILL.md § PR description). Read it there; do not
-        restate, shorten, or override it here. Its ask comes first: until the user
-        answers it, do not write or edit the PR body.
+      - Read ~/.agents/skills/share-with-team/SKILL.md and follow it. Do not write the ticket or the PR from this list.
+      - When that file names another skill, read ~/.agents/skills/<name>/SKILL.md and follow that file.
       - include e2e evidence or explicitly record the gap
       - do not treat sharing as terminal; wait for team feedback and loop on it
     validator: ticket and PR links recorded with feedback wait state, or skip reason recorded
@@ -220,23 +216,17 @@ toolbelt:
       Build a **decision review deck** for this task.
 
       ## Skill
-      Follow `~/.agents/skills/decision-review-deck/SKILL.md` exactly.
+      Read `~/.agents/skills/decision-review-deck/SKILL.md` and follow it.
+      Do not write the deck from this example.
+      The skill file owns the shape, including each `Decision ·` title.
 
       ## Source
       Pull from `pi-job` decisions (and grill settlements), not from the code diff.
 
       ## Output
       One dated markdown file: `<project>/<YYYY-MM-DD>-<topic>-review.md`.
+      Register it with the toolbelt add command in the purpose line.
       First line marks it a temporary review artifact.
-
-      ## Shape
-      6–9 slides separated by `---`. One idea per slide.
-      Title + problem tension, then one slide per decision (`Decision · <claim>`),
-      then sequencing map. ASCII for flow; tables for structure. Name the rejected alternative.
-
-      ## Do not
-      - Put file names, function names, or test counts on slides.
-      - Exceed a 2-minute skim budget on the slide body.
   endpoint-status-map:
     key: endpoint-status-map
     title: Endpoint status map
@@ -294,10 +284,12 @@ toolbelt:
       - Happy path first, then tonight's fork.
 
 pr_template_guardrail: &pr_template_guidance |-
-  The share-with-team skill owns PR prose and the template choice
-  (skills/share-with-team/SKILL.md § PR description).
-  Read it there. Do not restate, shorten, or override it here.
-  Its ask comes first: until the user answers it, do not write or edit the PR body.
+  The share-with-team skill owns the ticket and the PR body
+  (~/.agents/skills/share-with-team/SKILL.md).
+  Read that file and follow it.
+  Do not restate, shorten, or override it here.
+  Do not write the ticket or the PR body from this packet.
+  When that file names another skill, read ~/.agents/skills/<name>/SKILL.md and follow it.
   After opening the PR, record it:
     add-pr --slice SLICE_KEY --repo REPO --url URL --status open
   Satisfy the ticket gate by recording an existing ticket key in `finish --note`.
@@ -335,7 +327,10 @@ plan_and_grill_guardrail: &plan_and_grill_guidance |-
       Token smell: shrink the slice or contract; do not dump more of the task store.
       Naming: `<task-stem>.plans/<slice-key>.md`. The plan path follows the layout
       convention, so create-plan writes no step note.
-  (2) grill-plan - grill-me skill (skills/grill-me/SKILL.md).
+  (2) grill-plan - grill-with-docs skill (~/.agents/skills/grill-with-docs/SKILL.md).
+      It delegates to grilling and domain-modeling; read both SKILL.md files before the first round.
+      Write settled terms to CONTEXT.md and ADR-worthy decisions to docs/adr/ in the slice repo.
+      CONTEXT.md and ADRs are repo docs, not the plan file; the plan file stays the micro-contract.
       Challenge How it works now, How it should work, the assertion, must-not, the verification command, and the Acceptance section.
       How it works now names current behaviour and each dependent.
       It names repos searched and repos not searched, with a date.
@@ -361,6 +356,14 @@ plan_and_grill_guardrail: &plan_and_grill_guidance |-
   Soft enforcement: guidance + phrase locks + seeded stub; no hard plan-file heading linter.
   The worker stops before edit-code when How it works now lacks any of the four facts.
   If a seed stub already exists, revise it rather than starting blank.
+  (3) After grill-plan survives and before edit-code, read
+      ~/.agents/skills/share-with-team/SKILL.md, section "Share decisions early".
+      Follow that section.
+      When it names decision-review-deck, read
+      ~/.agents/skills/decision-review-deck/SKILL.md and follow that file.
+      Do not write a deck from this packet.
+      Do not write a deck from the share-with-team summary.
+      Skip the deck only when the user declines that section's ask.
 sync_pipeline_instructions: |-
   ACTION REQUIRED: this command only reads the task file - it never calls GitHub or Jira.
   The slice list below is LAST-RECORDED state, not live remote status.
@@ -965,18 +968,32 @@ step_kinds:
     validators:
       - grill-done-or-user-declined
     skip_rule: only when user explicitly declines
+    required_skills:
+      - key: grill-with-docs
+        owns: the grill loop
+        when: before scope questions
+      - key: grilling
+        owns: the interview rounds for grill-with-docs
+        when: before scope questions
+      - key: domain-modeling
+        owns: CONTEXT.md terms and ADRs for grill-with-docs
+        when: before scope questions
     guidance: >-
-      Interrogate overall task scope using the grill-me skill (skills/grill-me/SKILL.md).
+      Interrogate overall task scope using the grill-with-docs skill (~/.agents/skills/grill-with-docs/SKILL.md).
+      grill-with-docs delegates to grilling and domain-modeling; read both SKILL.md files before the first round.
+      Write each settled term to CONTEXT.md and each ADR-worthy decision to docs/adr/ in the target repo.
+      When the task spans repos, write each term or ADR in the repo that owns it.
+      Before finish, check that those files changed on disk; when nothing qualified, say so in the note.
       When a concrete failure is named (unreadable packet, missing markdown read, decision-access
       mismatch), fix that failure first - packet/read path, command example, or channel wording -
-      before scope questions or schema expansion. Continue the grill-me loop after the fix.
+      before scope questions or schema expansion. Continue the grill-with-docs loop after the fix.
       Expand task storage or schema only when the user explicitly asks; record that with add-decision,
       not silent YAML edits (decision-access 2026-08-04 is the reference incident).
       Ground recommendations in the completed current-state aids and cite the relevant aid.
       Do not quiz the user about facts that code, manifests, APIs, or the aids can answer.
       note records what was challenged and what changed.
       Loop: revise, grill again, until it survives - not a one-shot rubber stamp.
-      When domain-vocabulary is on the toolbelt, add or amend glossary terms that the grill settles.
+      When domain-vocabulary is on the toolbelt, mirror the settled CONTEXT.md terms into the glossary.
   plan-slices:
     key: plan-slices
     title: Plan slices
@@ -1035,6 +1052,16 @@ step_kinds:
       - grill-done-or-user-declined
       - create-plan-and-grill-plan-done-or-skip-reason-before-other-steps
       - current-behaviour-and-dependents-in-plan
+    required_skills:
+      - key: grill-with-docs
+        owns: the plan grill
+        when: before accepting the plan
+      - key: grilling
+        owns: the interview rounds for grill-with-docs
+        when: before accepting the plan
+      - key: domain-modeling
+        owns: CONTEXT.md terms and ADRs for grill-with-docs
+        when: before accepting the plan
     guidance: *plan_and_grill_guidance
   plan-acceptance:
     key: plan-acceptance
@@ -1066,8 +1093,23 @@ step_kinds:
       - coding-policy-recorded
       - worktree-used-when-repo-editing
       - volod-style-loaded-before-first-edit
+      - decision-review-deck-read-or-user-declined-before-first-edit
       - current-behaviour-and-dependents-in-plan
+    required_skills:
+      - key: share-with-team
+        owns: the early decision-share ask
+        when: before any edit
+      - key: decision-review-deck
+        owns: the decision deck
+        when: before the first edit
+      - key: volod-style
+        owns: the coding bar
+        when: before the first edit
     guidance: |-
+      Before any edit, read ~/.agents/skills/share-with-team/SKILL.md section "Share decisions early" and follow it.
+      When it names decision-review-deck, read ~/.agents/skills/decision-review-deck/SKILL.md and follow that file.
+      Do not write a deck from this packet.
+      Skip the deck only when the user declines that ask.
       Read How it works now before the first edit.
       When that section names current behaviour, each dependent, repos searched, and repos not searched, start the edit.
       When any of those four facts is missing, fill the same plan file and return to grill-plan.
@@ -1075,8 +1117,7 @@ step_kinds:
       Do not implement the rest of the slice goal in this step.
       If the assertion is missing, write that artifact first and stop.
       Use a worktree when editing a repo other than the current one.
-      Before the first edit, load and follow the volod-style skill
-      (skills/volod-style/SKILL.md) in full.
+      Before the first edit, read ~/.agents/skills/volod-style/SKILL.md and follow it.
       Write to that bar. Following it while coding does not replace the later
       distinct code-review pass.
       Stop when the plan Verification command is green.
@@ -1106,12 +1147,19 @@ step_kinds:
       - every-recommendation-addressed-in-the-worktree
       - test-audit-gate-passed-when-tests-changed
     skip_rule: skip only for a trivial single-file edit (record a one-line reason)
+    required_skills:
+      - key: volod-style
+        owns: the distinct review pass
+        when: this pass; loading it during edit-code does not satisfy this step
+      - key: test-audit
+        owns: the test authoring gate
+        when: when the diff adds or changes tests
     guidance: |-
       Run one distinct final review of the actual diff with the volod-style skill
-      (skills/volod-style/SKILL.md). Applying volod-style while planning or coding
+      (~/.agents/skills/volod-style/SKILL.md). Applying volod-style while planning or coding
       does NOT satisfy this step; this is a separate pass on the finished change.
       When the diff adds or changes tests, also load and follow the test-audit skill
-      (skills/test-audit/SKILL.md) on the same diff. It is borrowed from
+      (~/.agents/skills/test-audit/SKILL.md) on the same diff. It is borrowed from
       https://github.com/openclaw/openclaw/blob/main/.agents/skills/test-audit/SKILL.md.
       - Read the model recorded on edit-code.
       - When a higher-reasoning model exists than that author model, dispatch
@@ -1128,6 +1176,17 @@ step_kinds:
       - When tests changed, run the test-audit authoring gate on each new or changed test.
         Check each one against the junk patterns.
         Remove every test that fails the gate, or name the contract that keeps it.
+      - When the audit deletes or merges a test, scope it with `git diff origin/main...HEAD` (three dots).
+        Count only the lines this change introduced.
+      - For each deleted or merged test, name the surviving test.
+        Prove the survivor fails for the same regression.
+        Mutate the production line, run the survivor, and restore the line.
+        Snapshot the file first and restore from the snapshot.
+        Then confirm `git status --short` shows only the intended changes.
+      - Read the twin test or table row before you call a test a duplicate.
+      - When a test still passes without the production line it claims to guard, it guards nothing.
+        Delete the test with the line, or keep it knowingly and record why.
+      - After the audit edits, run one distinct review pass on the diff.
       - Apply every review recommendation and every simplification in the worktree before finish.
       - A severity label does not permit a skip.
       - Record each item and its worktree change in finish --note.
@@ -1381,20 +1440,25 @@ step_kinds:
     owner: orchestrator
     record_channels: [step_note, pull_request]
     validators:
-      - pr-template-choice-offered-and-answered-by-user
-      - chosen-template-filled-exactly
+      - share-with-team-skill-read-and-followed
+      - ticket-and-pr-body-taken-from-that-skill
+    required_skills:
+      - key: share-with-team
+        owns: PR body, branch name, ticket
+        when: before writing the ticket or the PR body
+        hold: Do not open a PR before this step.
     guidance: *pr_template_guidance
     artifact_gates:
       - key: ticket
         required: true
         when: this slice completes its repo change
         source: changed_repos
-        output: one ticket for the slice's repo
+        output: one ticket from the share-with-team skill
       - key: pull_request
         required: true
         when: this slice completes its repo change
         source: changed_files
-        output: one PR, body from the template the user chose
+        output: one PR, body from the share-with-team skill
   wait-for-feedback:
     key: wait-for-feedback
     title: 'Wait for team feedback: loop on PR review until merged'
@@ -1417,6 +1481,15 @@ step_kinds:
       State the class in one line: nit, contract, extract, merged, or abandoned.
       Record class, SHA, and PR URL with `set-step-note --slice SLICE_KEY --step wait-for-feedback --note '...'`.
       Put long prose in the slice plan file.
+
+      Before each push to the PR branch, run `git fetch`.
+      Expect the remote to have moved, because others update the branch.
+      Never force push.
+      When the remote moved, merge the remote tip with `git pull --no-rebase`.
+      Then re-verify before you push.
+      When the PR is already approved, do not push audit or cleanup commits into it.
+      A push can dismiss the approval.
+      Land those commits in a follow-up PR, unless the user decides otherwise.
 
       When the class is nit, apply in the parent worktree.
       Verify, push, then wait again.

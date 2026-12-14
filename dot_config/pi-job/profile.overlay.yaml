@@ -7,6 +7,7 @@
 # Prefer E2E tests as the sole check for complex features.
 # Each E2E test ends with a verifiable and repeatable artifact.
 # Isolation testing lists all failure modes before code.
+# The failure list names one test owner per failure mode, so no layer repeats another.
 # Base profile ran e2e-evidence post-merge, too late to gate the PR.
 # Base implement slices had no current-state step before planning and code.
 #
@@ -24,9 +25,20 @@
 # If the verdict is drop, delete the edit-code tail and the step_template override.
 # If the verdict is keep, move the change into shipped profile.yaml with docs-with-model-cuts (README + pi-job skill + root AGENTS.md), then delete it here.
 # Trial copy lives at profile.overlay.e2e-try.yaml for diffing.
+#
+# WHY (2026-10-14): the user wants the worker to write and review code itself.
+# edit-code: owner orchestrator, so the packet has no "dispatching subagent" role and no Subagent prompt.
+# The guidance keeps the decisions read that the Subagent prompt carried.
+# code-review: the worker runs the review in its own session; no reviewer agent.
+# SUPERSEDED (2026-11-16): the user wants code-review dispatched to a separate agent on a higher model again.
+# code-review below restores different_model_from_step: edit-code and the reviewer-model validator,
+# and keeps apply-every-recommendation and the code-simplification skill.
+# Not changed here: "Execution policy: subagent_required=True" comes from the task store
+# (orchestration.policy.coding_execution), not from this profile.
+# WHEN TO REMOVE: when the user wants delegated coding or delegated review again.
 step_kinds:
   code-review:
-    different_model_from_step: null
+    different_model_from_step: edit-code
     guidance: |-
       Run one distinct final review of the actual diff with the volod-style skill
       (skills/volod-style/SKILL.md). Applying volod-style while planning or coding
@@ -37,17 +49,31 @@ step_kinds:
       When the diff adds or changes tests, also load and follow the test-audit skill
       (skills/test-audit/SKILL.md) on the same diff. It is borrowed from
       https://github.com/openclaw/openclaw/blob/main/.agents/skills/test-audit/SKILL.md.
-      - Dispatch the review to a separate agent. Do not review in this session.
-      - The reviewer agent may use the same model as edit-code.
-      - A higher-reasoning model is not required.
+      - Read the model recorded on edit-code.
+      - Dispatch the review to a separate agent on a higher-reasoning model than that author model.
+      - When the author model is already top-tier, pick a different capable reviewer.
+      - Do not review in this session or with the fast coding model.
+      - Ignore lower_power_model_preferred for this review pass.
+      - The reviewer agent loads volod-style, code-simplification and (when tests changed) test-audit itself.
       - Record the actual reviewer model on start/finish.
-      - Do not record the orchestrator default when a reviewer agent ran the review.
+      - Do not record the orchestrator default when the reviewer agent ran the review.
       - Check volod-style concerns: service boundaries, explicit contracts and type
         strictness, fail-closed safety, decision/edge-case comments, kebab-case
         logging, and test quality (test.each, fixture reuse).
       - When tests changed, run the test-audit authoring gate on each new or changed test.
         Check each one against the junk patterns.
         Remove every test that fails the gate, or name the contract that keeps it.
+      - When the audit deletes or merges a test, scope it with `git diff origin/main...HEAD` (three dots).
+        Count only the lines this change introduced.
+      - For each deleted or merged test, name the surviving test.
+        Prove the survivor fails for the same regression.
+        Mutate the production line, run the survivor, and restore the line.
+        Snapshot the file first and restore from the snapshot.
+        Then confirm `git status --short` shows only the intended changes.
+      - Read the twin test or table row before you call a test a duplicate.
+      - When a test still passes without the production line it claims to guard, it guards nothing.
+        Delete the test with the line, or keep it knowingly and record why.
+      - After the audit edits, run one distinct review pass on the diff.
       - Apply every review recommendation and every simplification in the worktree before finish.
       - A severity label does not permit a skip.
       - Record each item and its worktree change in finish --note.
@@ -56,7 +82,7 @@ step_kinds:
       - When a recommendation conflicts with a locked plan decision, stop and ask.
     validators:
       - review-is-a-separate-pass-not-style-applied-while-coding
-      - review-ran-in-a-separate-agent
+      - reviewer-model-differs-from-code-author-model
       - every-recommendation-addressed-in-the-worktree
       - code-simplification-advice-addressed
       - test-audit-gate-passed-when-tests-changed
@@ -83,7 +109,15 @@ step_kinds:
       - Record findings in finish --note; resolve them or explicitly accept remaining
         risk before sharing.
   edit-code:
+    owner: orchestrator
     guidance: |-
+      Before any edit, read ~/.agents/skills/share-with-team/SKILL.md section "Share decisions early" and follow it.
+      When it names decision-review-deck, read ~/.agents/skills/decision-review-deck/SKILL.md and follow that file.
+      Do not write a deck from this packet.
+      Skip the deck only when the user declines that ask.
+      Write the code yourself in this session. Do not delegate it to a subagent.
+      Before any other work, run: markdown --slice SLICE_KEY --with-decisions
+      Treat every ## Decisions entry as binding. On conflict, stop and report.
       Read How it works now before the first edit.
       When that section names current behaviour, each dependent, repos searched, and repos not searched, start the edit.
       When any of those four facts is missing, fill the same plan file and return to grill-plan.
@@ -93,6 +127,7 @@ step_kinds:
       Use a worktree when editing a repo other than the current one.
       Before the first edit, load and follow the volod-style skill
       (skills/volod-style/SKILL.md) in full.
+      Also read ~/.agents/skills/volod-style/SKILL.md and follow it.
       Write to that bar. Following it while coding does not replace the later
       distinct code-review pass.
       Stop when the plan Verification command is green.
@@ -104,6 +139,14 @@ step_kinds:
       Prefer E2E tests as the sole test mechanism for complex features.
       End each E2E test with a verifiable and repeatable artifact.
       If isolation testing is required, list all failure modes first.
+      Before code, list every failure mode in the plan file.
+      Name one owner for each failure mode.
+      The owner is the single layer that proves it: unit, integration, e2e, generator, build check, lint rule, or compiler.
+      The owner can also be an existing test that already proves it.
+      When the compiler, a lint rule, or a generator enforces a failure mode, add no new test.
+      When another test already owns a failure mode, add no new test.
+      Do not repeat a unit matrix at the integration layer.
+      Add a test at a second layer only for its own distinct risk.
       Write code only after the failure list exists in the plan file.
 slice_kinds:
   implement:

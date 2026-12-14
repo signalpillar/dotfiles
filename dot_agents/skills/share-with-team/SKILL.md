@@ -1,21 +1,23 @@
 ---
 name: share-with-team
-description: Share work with the team — early (the decisions/approach once the plan is known, before coding) and after (commit, ticket, PR). Use when a plan or approach is decided and should be reviewed before implementing, or when work is done and needs a commit / ticket / PR.
+description: Share work with the team. Before coding, read and follow ../decision-review-deck/SKILL.md. Do not invent the deck. After the work, commit, write the ticket, and open the PR.
 license: personal
 compatibility: all
 metadata:
   audience: developer
 ---
 
-## Share decisions early — after the plan, before the code
+## Share decisions early - after the plan, before the code
 
-- The moment the plan/approach is decided and **before implementation starts**, pause and ask:
-  "Want me to share the decisions with the team first?"
-- If yes, use the `decision-review-deck` skill (`../decision-review-deck/SKILL.md`) to produce a
-  light, ~2-minute ASCII deck of the high-level decisions and trade-offs, so colleagues can react
-  **before** code is written — a decision is cheaper to change than a diff.
-- This is separate from the post-work sharing below (commit / ticket / PR), which happens once the
-  work is done.
+Stop when the plan is decided and implementation has not started.
+Ask this, and wait for the answer:
+"Want me to share the decisions with the team first?"
+When the user says yes, read [decision-review-deck](../decision-review-deck/SKILL.md).
+Follow that file in full before you write the deck.
+Do not write the deck from this section.
+This section does not restate that skill.
+When the user says no, record the decline and continue.
+The commit, ticket, and PR sections below are a separate, later step.
 
 ## What I do
 
@@ -281,8 +283,11 @@ Customers who did not change their delivery day see no difference, because no se
 
 ## When to use me
 
-Use this when some work was done in the project but not shared with the team yet.
-Ask clarifying questions if the problem is not clear.
+Use this when a plan is decided and implementation has not started.
+Use this when work is done and not shared yet (commit, ticket, PR).
+Ask when the problem is not clear.
+When this file names a skill, read that skill file and follow it.
+Do not act from the name alone.
 
 ## Notes
 

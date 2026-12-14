@@ -477,7 +477,7 @@ Safety guarantees:
 
 When scope is grilled before a task file exists:
 
-1. Run grill-me until scope survives.
+1. Run grill-with-docs until scope survives.
 2. Run `pi-job --task <slug> create --kind setup --goal "…"` (or `create --from` intent YAML).
 3. Backfill setup steps already satisfied in chat with reconcile, one step at a time:
 
@@ -583,6 +583,7 @@ execution:
 - `start --model` records attribution.
   It does not route later reviews or debugging.
   The `edit-code` packet tells the coding subagent to load and follow volod-style before the first edit; that does not replace the later review pass.
+  `instruction` prints `LOAD BEFORE ACTING:` with each step's `required_skills` resolved to `~/.agents/skills/<name>/SKILL.md`, and an `AHEAD` preview of the next unfinished steps (skills and what they own) so a later owner such as `share-with-team` is visible before the cursor reaches it.
   The `code-review` packet tells the orchestrator to launch a higher-reasoning reviewer than `edit-code` when a higher model exists.
   The same packet tells the worker to apply every review recommendation, including simplification advice, before finish.
   When the diff adds or changes tests, the same packet tells the reviewer to load the `test-audit` skill and run its authoring gate on each test.

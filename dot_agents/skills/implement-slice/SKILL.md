@@ -84,7 +84,10 @@ You choose whether a step runs in a subagent.
 
 3. `grill-plan` - Grill the plan file
 
-   Follow [grill-me](../grill-me/SKILL.md).
+   Follow [grill-with-docs](../grill-with-docs/SKILL.md).
+   It delegates to [grilling](../grilling/SKILL.md) and [domain-modeling](../domain-modeling/SKILL.md).
+   Read both files before the first round.
+   Write settled terms to `CONTEXT.md` and ADR-worthy decisions to `docs/adr/` in the slice repo.
    Challenge each section of the plan file.
    This step stays open while any of the four facts in **How it works now** is a placeholder.
    Revise the plan file and grill again until it survives.

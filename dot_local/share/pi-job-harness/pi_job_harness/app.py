@@ -2084,6 +2084,93 @@ def render_record_results_lines(
     return lines
 
 
+def required_skill_path(skill_key: str) -> Path:
+    """Absolute SKILL.md for a profile skill key. Callers must not invent this path."""
+
+    return Path.home() / ".agents" / "skills" / skill_key / "SKILL.md"
+
+
+def render_load_before_acting_lines(step_kind: dict[str, Any] | None) -> list[str]:
+    """Absolute skill paths for the current step. Empty when the step names none."""
+
+    if not step_kind:
+        return []
+    skills = [skill for skill in (step_kind.get("required_skills") or []) if isinstance(skill, dict)]
+    if not skills:
+        return []
+    lines = ["LOAD BEFORE ACTING:"]
+    for skill in skills:
+        path = required_skill_path(str(skill["key"]))
+        detail: list[str] = []
+        when = str(skill.get("when") or "").strip()
+        owns = str(skill.get("owns") or "").strip()
+        if when:
+            detail.append(when)
+        if owns:
+            detail.append(f"owns {owns}")
+        suffix = f" — {'; '.join(detail)}" if detail else ""
+        lines.append(f"- {skill['key']}: {path}{suffix}")
+    return lines
+
+
+def _ahead_step_line(step_key: str) -> str:
+    kind = try_get_step_kind(step_key) or {}
+    skills = [skill for skill in (kind.get("required_skills") or []) if isinstance(skill, dict)]
+    if not skills:
+        title = str(kind.get("title") or "").strip()
+        if title:
+            return f"NEXT: {step_key} — {title}"
+        return f"NEXT: {step_key}"
+    holds = [str(skill["hold"]).strip() for skill in skills if str(skill.get("hold") or "").strip()]
+    if len(skills) == 1:
+        skill = skills[0]
+        line = f"NEXT: {step_key} (skill: {skill['key']}; owns {skill['owns']})"
+    else:
+        names = ", ".join(str(skill["key"]) for skill in skills)
+        owned = "; ".join(f"{skill['key']} owns {skill['owns']}" for skill in skills)
+        line = f"NEXT: {step_key} (skills: {names}; {owned})"
+    if holds:
+        line = f"{line}. {' '.join(holds)}"
+    return line
+
+
+def _step_has_hold(step_key: str) -> bool:
+    kind = try_get_step_kind(step_key) or {}
+    for skill in kind.get("required_skills") or []:
+        if isinstance(skill, dict) and str(skill.get("hold") or "").strip():
+            return True
+    return False
+
+
+def render_ahead_lines(task_slice: TaskSlice | None, current_step_key: str | None) -> list[str]:
+    """Next unfinished steps in this slice, with the skills and holds they own.
+
+    The window is three steps. A later step that carries a hold is still listed,
+    so a worker cannot miss "do not open a PR" just because it sits further ahead.
+    """
+
+    window: list[str] = []
+    held_later: list[str] = []
+    passed = current_step_key is None
+    if task_slice is not None:
+        for step in (*task_slice.steps, *task_slice.final_steps):
+            if not passed:
+                if step.key == current_step_key:
+                    passed = True
+                continue
+            if step.status in STATUS_DONE:
+                continue
+            if len(window) < 3:
+                window.append(step.key)
+                continue
+            if _step_has_hold(step.key):
+                held_later.append(step.key)
+    upcoming = window + held_later
+    if not upcoming:
+        return ["AHEAD: none"]
+    return ["AHEAD", *(_ahead_step_line(step_key) for step_key in upcoming)]
+
+
 class InstructionPacketBudget:
     """Byte-budget limits and measurement for instruction packets.
 
@@ -2345,6 +2432,7 @@ def build_instruction(
         skip_rule = step_kind.get("skip_rule")
         if skip_rule:
             lines.append(f"Skip rule: {skip_rule}")
+        lines.extend(render_load_before_acting_lines(step_kind))
         guidance = step_kind.get("guidance")
         if guidance:
             lines.append(f"Guidance: {guidance}")
@@ -2402,6 +2490,8 @@ def build_instruction(
                 lines.append("")
                 lines.extend(render_packet_lines(str(banner), defaults=packet_defaults))
     lines += maintain_block(task, include_empty=False)
+    lines.append("")
+    lines.extend(render_ahead_lines(task_slice, step.key if step else cursor.step))
 
     lines.append("")
     lines.extend(render_record_results_lines(profile, step_kind, defaults=packet_defaults))

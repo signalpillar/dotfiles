@@ -122,6 +122,8 @@ Classic single-session pick-next loop stays unchanged when no fleet is in use.
 
 Packet `Owner:` identifies the session claim.
 Packet `Role:` comes from the profile step owner.
+Packet `LOAD BEFORE ACTING:` lists each skill file the step needs; read each one before you act.
+Packet `AHEAD` names the next steps and the skills they own.
 `start --model` records attribution only.
 When a separate agent did the step, run `finish --model <executor>`; the note keeps the start model.
 Start the slice with `start --slice-only --model <orchestrator>` when needed.

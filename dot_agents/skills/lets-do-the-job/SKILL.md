@@ -11,11 +11,12 @@ metadata:
 
 - Build one canonical TODO list up front so no step is silently skipped.
 - Clarify scope first so implementation choices map to the real problem.
-- Grill the plan before coding to resolve every branch of the decision tree.
+- Grill the plan before coding. Read `~/.agents/skills/grill-me/SKILL.md` and follow it.
+- Before the first code edit, read `~/.agents/skills/share-with-team/SKILL.md` section "Share decisions early" and follow it, including the skill file it names.
 - Run implementation in isolated worktrees for each involved repository, one slice at a time, in a per-slice loop.
 - Keep the durable task record (the source of truth) and any project tracker current so work can be resumed if interrupted.
-- Execute the requested changes, verify them, run review guidance, and share results with the team.
-- Finish by invoking `share-with-team` to create/update tickets and open PRs.
+- Execute the requested changes, verify them, and run review guidance.
+- Finish by reading `~/.agents/skills/share-with-team/SKILL.md` and following it. Do not write the ticket or the PR from this file.
 
 ## Trigger phrases
 
@@ -35,16 +36,17 @@ and never drop an item without saying why.
 Seed the list with exactly these items:
 
 1. Explore context (repos, task record, adjacent code, project tracker).
-2. Clarify scope — ask questions one by one (Phase 2).
-3. Grill the plan with `grill-me` (skip only if the user declines).
-4. Locate or create the durable task record (the plan; it usually already exists).
-5. Implement each slice in a loop (Phase 5) — each slice gets its own nested sub-list.
-6. Review pass (`volod-style`).
-7. Share with team (`share-with-team`) — one ticket + one PR per repo.
-8. Keep the task record up to date (spans the whole run).
-9. Keep the project tracker up to date, if the project has one (spans the whole run).
+2. Clarify scope - ask questions one by one (Phase 2).
+3. Grill the plan. Read `~/.agents/skills/grill-me/SKILL.md` and follow it. Skip only if the user declines.
+4. Share decisions early, before any code edit. Read `~/.agents/skills/share-with-team/SKILL.md` section "Share decisions early" and follow it. When it names `decision-review-deck`, read `~/.agents/skills/decision-review-deck/SKILL.md` and follow that file. Skip only if the user declines.
+5. Locate or create the durable task record (the plan; it usually already exists).
+6. Implement each slice in a loop (Phase 5). Each slice gets its own nested sub-list.
+7. Review pass. Read `~/.agents/skills/volod-style/SKILL.md` and follow it. When tests change, also read `~/.agents/skills/test-audit/SKILL.md` and follow it.
+8. Share with team. Read `~/.agents/skills/share-with-team/SKILL.md` and follow it. One ticket and one PR per repo. Do not write them from this list.
+9. Keep the task record up to date (spans the whole run).
+10. Keep the project tracker up to date, if the project has one (spans the whole run).
 
-Items 8 and 9 are standing obligations, not one-shot steps — revisit them after every slice.
+Items 9 and 10 are standing obligations, not one-shot steps. Revisit them after every slice.
 
 > For all coding tasks, use your judgement to pick an appropriate **lower-power model** and run it
 > in a **subagent**; the main session directs and reviews. Keep this in mind from Phase 5 onward.
@@ -78,12 +80,16 @@ answer. Typical questions:
 Then echo the agreed scope (user outcome, repos + paths, worktree-per-repo, constraints, DoD, epic)
 before execution starts.
 
-### Phase 3 — Grill the plan
+### Phase 3 — Grill the plan, then share decisions before code
 
-Load and run the `grill-me` skill to stress-test the plan before writing code: resolve each branch
-of the decision tree, surface conflicts rather than averaging them, and push back where a simpler
-approach exists. Fold any decisions that come out of grilling into the task record's decisions.
-Skip this phase only if the user explicitly declines.
+1. Read `~/.agents/skills/grill-me/SKILL.md` and follow it.
+   Do not grill from this paragraph.
+   Skip only if the user explicitly declines.
+   Fold decisions into the task record.
+2. Before the first code edit, read `~/.agents/skills/share-with-team/SKILL.md` section "Share decisions early" and follow it.
+   When it names `decision-review-deck`, read `~/.agents/skills/decision-review-deck/SKILL.md` and follow that file.
+   Do not write a deck from either summary.
+   Skip the deck only if the user declines the ask in that section.
 
 ### Phase 4 — Locate or create the durable task record (source of truth)
 
@@ -158,43 +164,28 @@ Do not start the next slice until the current slice's sub-list is fully checked 
    when starting; point the test env at the chosen port (revert after); stop the temporary server
    afterward.
 3. **Capture evidence:** test names, pass/fail, duration, representative response payloads.
-4. **Include evidence** in the PR description and as a ticket comment (same format as `share-with-team`).
+4. **Include evidence** in the PR description and as a ticket comment.
+   Read `~/.agents/skills/share-with-team/SKILL.md` for that format.
+   Do not invent the format from this line.
 5. If no e2e/acceptance coverage exists for the changed feature, note it explicitly — it is a gap,
    not a pass.
 
 ### Phase 6 — Review pass
 
-1. Load `volod-style` for architecture, observability, and test-quality checks; self-review for
-   correctness, error modeling, and edge cases.
-2. When the diff adds or changes tests, also load `test-audit` (borrowed from
-   [openclaw/openclaw](https://github.com/openclaw/openclaw/blob/main/.agents/skills/test-audit/SKILL.md))
-   and run its authoring gate on each test.
-3. Fix findings in the same worktree; re-run relevant verification.
-4. Mark review done — `share-with-team` will be told to skip its own `volod-style` prompt.
+1. Read `~/.agents/skills/volod-style/SKILL.md` and follow it.
+   Do not review from this paragraph.
+2. When the diff adds or changes tests, read `~/.agents/skills/test-audit/SKILL.md` and follow its authoring gate on each test.
+3. Fix findings in the same worktree. Re-run the relevant verification.
 
 ### Phase 7 — Share with team
 
-1. Load and invoke `share-with-team` once per repository changed.
-   - Tell it: **"volod-style review already done in Phase 6 — skip that prompt."**
-   - Tell it: **"create one ticket for this repo"**, supplying the epic/parent key from Phase 2 (if any).
-   - Do not create tickets or write PR descriptions independently — `share-with-team` owns that.
-   - **Use its templates, do not improvise.** Actually open `../share-with-team/SKILL.md` and follow
-     its **ticket template** and **PR description template** verbatim: for the PR, check for a repo
-     template first (`.github/pull_request_template.md` etc.); if none exists, use its fallback PR
-     template (Vocabulary → How it works → What this PR adds → quirks → Errors table → Known
-     limitation → Tests). Skipping these templates is the most common failure of this phase — treat
-     "invoke `share-with-team`" as "produce the ticket and PR body from its templates," not as a
-     loose handoff.
-2. Use **tables and ASCII diagrams** in ticket descriptions wherever they add clarity:
-   - Tables for field mappings, config changes, state transitions, side-by-side comparisons.
-   - ASCII before/after diagrams for flow, data-model, or topology changes:
-     ```
-     Before:            After:
-     A → B → C          A → B → D
-                              ↘ C
-     ```
-3. Return a final digest: ticket key(s), PR URL(s), what changed and why, verification performed, and
-   e2e/acceptance evidence (or explicit note if none exists).
+1. Read `~/.agents/skills/share-with-team/SKILL.md` and follow it once per repository.
+   Pass the epic key from Phase 2 into its ticket step.
+   Do not write the ticket or the PR body from this file.
+   Do not restate its templates.
+   When that file names another skill, read `~/.agents/skills/<name>/SKILL.md` and follow that file.
+2. Return a final digest: ticket key(s), PR URL(s), what changed and why, verification performed, and
+   e2e/acceptance evidence (or an explicit note when none exists).
 
 ## Standing obligations (revisit after every slice)
 
@@ -222,14 +213,14 @@ Do not start the next slice until the current slice's sub-list is fully checked 
 - Phase 0 TODO list built with all canonical items (including conditional ones).
 - Context explored; repos + paths known; existing task record / project tracker checked.
 - Scope clarified one question at a time; epic key captured (or explicitly skipped).
-- Plan grilled with `grill-me` (or user declined); decisions folded into the task record.
+- Plan grilled from `~/.agents/skills/grill-me/SKILL.md` (or the user declined); decisions folded into the task record.
+- Before the first code edit, share-with-team "Share decisions early" was followed, including `decision-review-deck` when the user accepted (or the user declined).
 - Task record located or created with project/source and first-slice `goal` populated; slices planned.
 - Each slice run through its loop: negative control test → implement → verify → e2e evidence →
   task-record update → project-tracker update; slice `status` set to `done`.
 - Worktree(s) created and isolated; coding done in a subagent on a lower-power model.
 - E2E/acceptance evidence included in PR description and ticket comment (or gap noted).
-- Review pass done (`volod-style`).
+- Review pass done from `~/.agents/skills/volod-style/SKILL.md` (and `test-audit` when tests changed).
 - Task record and project tracker current.
-- `share-with-team` invoked once per repo — one ticket (with tables/ASCII diagrams where useful)
-  and one PR each, both written from `share-with-team`'s ticket and PR templates (repo PR template
-  if present, else its fallback template) — not improvised.
+- `~/.agents/skills/share-with-team/SKILL.md` was read and followed once per repo.
+  The ticket and the PR come from that file, not from this one.
