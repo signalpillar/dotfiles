@@ -125,6 +125,7 @@ This function should only modify configuration layer settings."
                markdown-hide-urls nil
                markdown-live-preview-engine 'vmd)
      multiple-cursors
+     pdf
      (org :variables
           ;; experimental
           org-enable-appear-support nil

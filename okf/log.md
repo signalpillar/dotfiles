@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+* **Add**: `dot_spacemacs.d/init.el` enables the Spacemacs `pdf` layer, so GUI Emacs opens PDF files in `pdf-tools`. `Brewfile` installs `poppler`, `pkgconf`, `autoconf` and `automake`, which the `epdfinfo` server build needs. The `overview` concept needs no change.
 * **Change**: `dot_spacemacs.d/init.el` gives the light `leuven` theme the paper background `#F3EFE8` (`my/paper-background`). `my/leuven-paper-background` runs from `enable-theme-functions` and rewrites each white `:background` in the Leuven face specs. The paper theme advice uses the same constant.
 * **Fix**: `dot_spacemacs.d/init.el` keeps the `fixed-pitch` family across theme switches. Spacemacs core leaves `ignore-defface` in the new-frame default of `fixed-pitch`, and each `disable-theme` merges it into every frame. After `SPC T n`, Org indent, blocks and code used the proportional font. `my/fontaine-sync-new-frame-fixed-pitch` copies the preset family into that default. `architecture/emacs-fonts` records the cause.
 * **Fix**: `dot_spacemacs.d/init.el` keeps Org list structure in the fixed-pitch family. `variable-pitch-mode` drew leading spaces and list markers in the proportional font, so nested lists collapsed and wrapped rows missed their first-line text. The new `my/org-fixed-pitch-structure` hook, an `org-hide` face and two `org-superstar` list faces fix it. `architecture/emacs-fonts` records the Org indent layers.
