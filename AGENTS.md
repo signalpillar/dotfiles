@@ -22,6 +22,29 @@ Do not switch to a casual register unless the user asks.
 - Do not apply these rules to marketing or brand copy.
 - Leave code, identifiers, CLI commands, paths, and quoted errors unchanged.
 
+## Named skills
+
+When text names a skill, read that skill's `SKILL.md` before you act.
+Resolve it at `~/.agents/skills/<name>/SKILL.md`.
+A mention or a summary is not the skill.
+Follow the named skill in full.
+When the caller and the named skill disagree, the named skill wins.
+Do not invent the procedure from the caller's summary.
+
+## Personal public dotfiles repo
+
+The chezmoi source repo (`~/.local/share/chezmoi`, GitHub `signalpillar/dotfiles`) is personal and public.
+The owner also uses it on a work machine.
+Never put work information in this repo.
+
+- Do not write employer, product, service, repo, team, ticket or customer names.
+- Do not write internal URLs, hostnames, account ids or paths of work projects.
+- Do not copy text from work code, docs or chat.
+- Applies to files, comments, commit messages, branch names and PR text.
+- Describe a tool by its public purpose. Example: "local dev orchestration", not the work project that needs it.
+- Before you commit, search the diff and the message for work names. Remove each match.
+- Never force-push to fix a leak without the owner's approval.
+
 ## General Guidelines
 
 - For durable multi-step work tracked in a task file, use the `pi-job` skill (`~/.agents/skills/pi-job`) and `pi-job --task <file> status`.
@@ -54,6 +77,12 @@ Do not switch to a casual register unless the user asks.
  Tables use hairline `--rule` borders and uppercase muted column headers.
 - Before showing anyone a Mermaid diagram, validate it with the `mermaid` skill (`~/.agents/skills/mermaid`, `mermaid-validate <file>`) instead of eyeballing the syntax.
 - Before showing anyone a BPMN diagram for demo.bpmn.io, follow the `bpmn-js` skill (`~/.agents/skills/bpmn-js`).
+- When you write a script that the user reads, runs, or maintains, write it in Babashka, not Bash.
+  This applies to skill scripts, `scripts/` folders, task bundles, and repo tooling.
+  Start the file with `#!/usr/bin/env bb` and run it as `bb <file>.clj`.
+  Use `babashka.process` to run commands and `babashka.fs` for files.
+  Keep data such as scenarios and fixtures in EDN, not in shell-quoted text.
+  Use Bash only for a single command in a reply or a one-line wrapper.
 - Never use the em dash "—".
   Use a plain dash "-" instead.
 - Never hand-edit `CHANGELOG` files or anything marked auto-generated.

@@ -13,7 +13,9 @@ brew "mas"
 brew "neovim"
 # Keep the complete native-compilation toolchain explicit so dependencies are
 # retained and validated independently of formula transitions.
-brew "emacs-plus@32"
+# Paused. emacs-plus@32 builds from source and needs Xcode 26.0 or newer.
+# This Mac has Xcode 16.2.
+# brew "emacs-plus@32"
 brew "gcc"
 brew "cmake"
 brew "libgccjit"
@@ -31,7 +33,8 @@ brew "bat"
 brew "eza"
 brew "zoxide"
 brew "bottom"
-brew "tldr"
+# Official tldr client. Homebrew removed the unmaintained C client formula.
+brew "tlrc"
 brew "cloc"
 brew "entr"
 brew "git"

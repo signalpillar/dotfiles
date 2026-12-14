@@ -1,8 +1,32 @@
 # Bundle Update Log
 
+## 2026-12-14
+
+* **Change**: `dot_spacemacs.d/init.el` gives the light `leuven` theme the paper background `#F3EFE8` (`my/paper-background`). `my/leuven-paper-background` runs from `enable-theme-functions` and rewrites each white `:background` in the Leuven face specs. The paper theme advice uses the same constant.
+* **Fix**: `dot_spacemacs.d/init.el` keeps the `fixed-pitch` family across theme switches. Spacemacs core leaves `ignore-defface` in the new-frame default of `fixed-pitch`, and each `disable-theme` merges it into every frame. After `SPC T n`, Org indent, blocks and code used the proportional font. `my/fontaine-sync-new-frame-fixed-pitch` copies the preset family into that default. `architecture/emacs-fonts` records the cause.
+* **Fix**: `dot_spacemacs.d/init.el` keeps Org list structure in the fixed-pitch family. `variable-pitch-mode` drew leading spaces and list markers in the proportional font, so nested lists collapsed and wrapped rows missed their first-line text. The new `my/org-fixed-pitch-structure` hook, an `org-hide` face and two `org-superstar` list faces fix it. `architecture/emacs-fonts` records the Org indent layers.
+* **Fix**: `dot_spacemacs.d/init.el` loads `treesit` before it adds the Python grammar recipe, and pins `tree-sitter-python` `v0.20.2`. The recipe variable is unbound until that load, so startup signalled "Cannot find recipe for this language". This Emacs accepts grammar ABI 13 only. A newer tag builds ABI 15 and stays unloadable.
+
 ## 2026-12-08
 
 * **Fix**: `dot_spacemacs.d/init.el` remaps Markdown `font-lock` faces to the `fixed-pitch` family. Native code-block fontification inherited the proportional `default` face. `architecture/emacs-fonts` records the hook.
+
+## 2026-12-03
+
+* **Update**: `Brewfile` installs `tlrc` in place of `tldr`. Homebrew removed the `tldr` formula on 2026-10-25. The C client is unmaintained. `tlrc` is the official client and provides the `tldr` command. The `overview` concept needs no change.
+* **Update**: `Brewfile` comments out `emacs-plus@32`. The formula builds from source and needs Xcode 26.0 or newer. This Mac has Xcode 16.2. `gcc`, `cmake`, and `libgccjit` stay installed. The `overview` concept needs no change.
+
+## 2026-12-02
+
+* **Fix**: `dot_spacemacs.d/init.el` makes `org-indent` inherit `fixed-pitch` as well as `org-hide`. GUI Org uses `variable-pitch-mode`. The virtual indent spaces then used the proportional font and collapsed. `architecture/emacs-fonts` records that face.
+
+## 2026-11-17
+
+* **Update**: `AGENTS.md`. Write user-facing scripts in Babashka (`#!/usr/bin/env bb`), not Bash. Keep script data in EDN. The `overview` concept needs no change.
+
+## 2026-11-05
+
+* **Update**: `AGENTS.md`. When text names a skill, read `~/.agents/skills/<name>/SKILL.md` and follow it. A caller summary is not the skill.
 
 ## 2026-10-23
 

@@ -21,6 +21,9 @@
   (or (plist-get (cdr (assq my/default-font-pair my/font-pairs)) role)
       (user-error "Unknown font pair: %s" my/default-font-pair)))
 
+(defconst my/paper-background "#F3EFE8"
+  "Warm paper tone used as the background of light themes.")
+
 (defun dotspacemacs/layers ()
   "Layer configuration:
 This function should only modify configuration layer settings."
@@ -54,6 +57,7 @@ This function should only modify configuration layer settings."
    ;; List of configuration layers to load.
    dotspacemacs-configuration-layers
    '(yaml
+     clojure
      whisper
      (treemacs :variables
                treemacs-use-follow-mode t
@@ -226,6 +230,7 @@ This function should only modify configuration layer settings."
    ;; `:location' property: '(your-package :location "~/path/to/your-package/")
    ;; Also include the dependencies as they will not be resolved automatically.
    dotspacemacs-additional-packages '(
+                                      markdown-mode
                                       vs-light-theme
                                       doric-themes
                                       paper-theme
@@ -769,10 +774,10 @@ If you are unsure, try setting them in `dotspacemacs/user-config' first."
   ;; paper-theme writes the background into `defconst' when the file loads.
   ;; This function runs before `spacemacs/load-default-theme', so the advice
   ;; is active while those constants are built. `paper-grey' is `#FAFAFA',
-  ;; near white. `#F3EFE8' is the warm paper tone.
+  ;; near white. `my/paper-background' is the warm paper tone.
   (defun my/paper-colour-warm (orig identifier)
     (if (eq identifier 'paper-grey)
-        "#F3EFE8"
+        my/paper-background
       (funcall orig identifier)))
   (advice-add 'paper-colour :around #'my/paper-colour-warm)
 
@@ -1109,10 +1114,15 @@ before packages are loaded."
   ;; ~/.emacs.d/tree-sitter/. That path lives in the Spacemacs
   ;; clone, so chezmoi does not track the .dylib. Ensure it
   ;; here so fresh machines self-heal.
-  (when (fboundp 'treesit-language-available-p)
-    (when (boundp 'treesit-language-source-alist)
-      (add-to-list 'treesit-language-source-alist
-                   '(python "https://github.com/tree-sitter/tree-sitter-python")))
+  ;; `treesit-language-source-alist' is unbound until treesit loads.
+  ;; Install then signals "Cannot find recipe for this language".
+  ;; This Emacs accepts grammar ABI 13 only. v0.20.2 is that ABI.
+  ;; A newer tag builds ABI 14 or 15 and stays unloadable.
+  (when (and (fboundp 'treesit-available-p)
+             (treesit-available-p))
+    (require 'treesit)
+    (add-to-list 'treesit-language-source-alist
+                 '(python "https://github.com/tree-sitter/tree-sitter-python" "v0.20.2"))
     (unless (treesit-language-available-p 'python)
       (treesit-install-language-grammar 'python)))
 
@@ -1166,8 +1176,49 @@ before packages are loaded."
              :bold-weight bold
              :italic-slant italic
              :line-spacing 0.2)))
+    ;; Spacemacs core sets `fixed-pitch' :family to `unspecified' for all frames.
+    ;; The new-frame default then holds `ignore-defface'. Each `disable-theme'
+    ;; merges that default into every frame, so a theme switch drops the mono
+    ;; family and Org indent, blocks and code fall back to the proportional font.
+    (defun my/fontaine-sync-new-frame-fixed-pitch ()
+      "Copy the `fixed-pitch' family of the preset into the new-frame default."
+      (let ((family (face-attribute 'fixed-pitch :family)))
+        (when (stringp family)
+          (set-face-attribute 'fixed-pitch t :family family))))
+    (add-hook 'fontaine-set-preset-hook #'my/fontaine-sync-new-frame-fixed-pitch)
     (fontaine-set-preset (or (fontaine-restore-latest-preset) 'regular))
     (fontaine-mode 1))
+
+  ;; Leuven paints `default', `fringe', `org-default' and others pure white.
+  ;; `load-theme' re-reads the theme file, so the rewrite runs on each enable.
+  (defun my/warm-white-backgrounds (spec)
+    "Return SPEC with each white :background replaced by `my/paper-background'."
+    (cond
+     ((atom spec) spec)
+     ((and (eq (car spec) :background)
+           (stringp (cadr spec))
+           (member (downcase (cadr spec)) '("white" "#ffffff")))
+      (cons :background
+            (cons my/paper-background (my/warm-white-backgrounds (cddr spec)))))
+     (t (cons (my/warm-white-backgrounds (car spec))
+              (my/warm-white-backgrounds (cdr spec))))))
+
+  (defun my/leuven-paper-background (theme)
+    "Give the light Leuven THEME the paper background instead of white."
+    (when (eq theme 'leuven)
+      (let (faces)
+        (dolist (setting (get theme 'theme-settings))
+          (when (eq (car setting) 'theme-face)
+            (let* ((spec (nth 3 setting))
+                   (warm (my/warm-white-backgrounds spec)))
+              (unless (equal spec warm)
+                (push (list (nth 1 setting) warm) faces)))))
+        (when faces
+          (let ((custom--inhibit-theme-enable nil))
+            (apply #'custom-theme-set-faces theme faces))))))
+  (add-hook 'enable-theme-functions #'my/leuven-paper-background)
+  (when (custom-theme-enabled-p 'leuven)
+    (my/leuven-paper-background 'leuven))
 
   (use-package fancy-compilation
     :commands (fancy-compilation-mode)
@@ -1212,6 +1263,20 @@ before packages are loaded."
   (defun my/enable-document-variable-pitch ()
     (when (display-graphic-p)
       (variable-pitch-mode 1)))
+
+  (defconst my/org-fixed-pitch-keywords
+    '(("^[ \t]+" 0 'fixed-pitch append)
+      ("^[ \t]*\\(?:[-+]\\|[0-9]+[.)]\\)[ \t]+" 0 'fixed-pitch append))
+    "Font-lock rules that draw Org list structure in the fixed-pitch family.")
+
+  (defun my/org-fixed-pitch-structure ()
+    "Draw leading spaces and list markers of this Org buffer in fixed pitch.
+`org-indent-mode' sizes its virtual indent and its wrapped-line prefix in
+fixed-pitch columns. Real leading spaces and `- ' markers are buffer text.
+`variable-pitch-mode' draws them in the proportional font, which is narrower.
+Nested lists then collapse and wrapped lines miss their first-line text."
+    (when (display-graphic-p)
+      (font-lock-add-keywords nil my/org-fixed-pitch-keywords 'append)))
 
   (defun my/markdown-fixed-pitch-code ()
     "Use the fixed-pitch family on Markdown code faces.
@@ -1263,6 +1328,7 @@ backticks make `markdown-match-code' expensive."
         fast-but-imprecise-scrolling t)
 
   (add-hook 'org-mode-hook #'my/enable-document-variable-pitch)
+  (add-hook 'org-mode-hook #'my/org-fixed-pitch-structure)
   (add-hook 'org-mode-hook (lambda () (org-superstar-mode 1)))
   (add-hook 'markdown-mode-hook #'my/enable-document-variable-pitch)
   (add-hook 'markdown-mode-hook #'my/markdown-fixed-pitch-code)
@@ -1277,6 +1343,13 @@ backticks make `markdown-match-code' expensive."
    ;; org-indent inherits org-hide only. variable-pitch-mode then draws
    ;; those spaces in the proportional font, and the virtual indent collapses.
    '(org-indent ((t (:inherit (org-hide fixed-pitch)))))
+   ;; org-hide draws the hidden leading stars of a heading. They are buffer
+   ;; text, so they need the same mono width as the virtual indent.
+   '(org-hide ((t (:inherit fixed-pitch))))
+   ;; org-superstar sets these faces on list markers. They inherit default,
+   ;; so they win over the fixed-pitch rule and draw the marker in Inter.
+   '(org-superstar-item ((t (:inherit fixed-pitch))))
+   '(org-superstar-ordered-item ((t (:inherit fixed-pitch))))
    '(org-table ((t (:inherit fixed-pitch))))
    '(org-verbatim ((t (:inherit fixed-pitch))))
    '(markdown-code-face ((t (:inherit fixed-pitch))))
@@ -1413,7 +1486,8 @@ This function is called at the very end of Spacemacs initialization."
                 auto-highlight-symbol auto-yasnippet avy-jump-helm-line
                 centered-cursor-mode clean-aindent-mode code-review
                 column-enforce-mode company company-web compleseus-spacemacs-help
-                consult consult-lsp consult-yasnippet define-word devdocs diminish
+                consult consult-lsp consult-yasnippet cucumber-goto-step
+                gherkin-mode define-word devdocs diminish
                 dired-quick-sort direnv disable-mouse dotenv-mode drag-stuff
                 dumb-jump eat elisp-def elisp-demos elisp-slime-nav ellama embark
                 embark-consult emmet-mode emr esh-help eshell-prompt-extras

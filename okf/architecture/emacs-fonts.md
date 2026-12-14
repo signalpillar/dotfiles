@@ -84,6 +84,47 @@ Emacs lists that face before `markdown-code-face`, so the proportional family wi
 `my/markdown-fixed-pitch-code` remaps those faces to the `fixed-pitch` family.
 The function runs from `markdown-mode-hook`.
 
+## Org indent
+
+`org-indent-mode` draws a virtual indent with `line-prefix` and `wrap-prefix` strings.
+Org sizes those strings in fixed-pitch columns.
+Leading spaces, list markers and hidden heading stars are buffer text.
+`variable-pitch-mode` draws buffer text in the proportional font.
+That font is narrower, so the two layers drift apart.
+
+The config keeps both layers at one mono width:
+
+| Face or function | Effect |
+| --- | --- |
+| `org-indent` | Inherits `fixed-pitch`. The virtual indent keeps a mono width. |
+| `org-hide` | Inherits `fixed-pitch`. Hidden leading stars keep a mono width. |
+| `my/org-fixed-pitch-structure` | Adds font-lock rules. Leading spaces and `-`, `+`, `1.` markers use `fixed-pitch`. |
+| `org-superstar-item`, `org-superstar-ordered-item` | Inherit `fixed-pitch`. They inherit `default` otherwise and override the rule above. |
+
+Without the last two rows, a nested list steps 8 px per level instead of 18 px.
+A wrapped list row then starts up to 16 px away from its first-line text.
+
+The font-lock rule applies in GUI frames only.
+TTY frames already use one cell width.
+
+## Theme switches
+
+All rules above depend on `fixed-pitch` having the mono family.
+Spacemacs core runs `(set-face-attribute 'fixed-pitch nil :family 'unspecified)` at startup.
+The new-frame default of `fixed-pitch` then holds `ignore-defface`.
+Fontaine sets the family through its own theme, so the first frame looks correct.
+Each `disable-theme` calls `face-set-after-frame-default`.
+That function merges the new-frame default into every frame and clears the family.
+`SPC T n` disables the old theme, so one theme switch drops the mono font.
+
+`my/fontaine-sync-new-frame-fixed-pitch` runs from `fontaine-set-preset-hook`.
+It copies the preset family into the new-frame default.
+The merge then writes the same family back.
+
+`org-superstar` headline bullets `✸` and `✿` are missing from the fixed-pitch font.
+Emacs draws them in a fallback font, 3 px wider.
+Heading text at levels 3 and 4 then sits a few pixels off the body text.
+
 ## Org emphasis
 
 Keep `org-fontify-emphasized-text` at `t` so Org emphasis faces attach in TTY frames.
