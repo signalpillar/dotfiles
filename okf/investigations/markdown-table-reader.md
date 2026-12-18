@@ -27,7 +27,7 @@ Two independent settings affected the result.
 1. **Font selection.**
    A minimal Emacs session with Markdown mode assigned `markdown-table-face` to the header.
    That face inherits `markdown-code-face`.
-   Spacemacs sets the code face to fixed pitch in `dot_spacemacs.d/init.el:1373`.
+   Spacemacs sets the code face to fixed pitch in `dot_spacemacs.d/init.el:1387`.
    The GUI displayed table text in JetBrains Mono even when prose used Inter.
 2. **Line layout.**
    The source buffer stores each row on one line.

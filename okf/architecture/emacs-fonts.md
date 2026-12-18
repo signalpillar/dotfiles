@@ -27,7 +27,7 @@ GUI Emacs uses a fixed-pitch font for code, editable tables, and source blocks.
 
 GUI Emacs uses a variable-pitch font for Org and Markdown prose.
 The default preset uses Lato for prose in GUI Org and Markdown buffers.
-The regular Lato preset uses the base font size for prose.
+The regular preset uses 14-point Lato for prose.
 In light GUI themes, text that inherits the default foreground uses charcoal.
 Syntax faces with explicit colours keep their theme colours.
 
@@ -40,7 +40,8 @@ The mapping lives in `dot_spacemacs.d/init.el` as `my/font-pairs`.
 | Pair | Fixed pitch | Variable pitch | Use |
 | --- | --- | --- | --- |
 | `ibm-plex` | IBM Plex Mono | IBM Plex Sans | Programming and prose |
-| `jetbrains-lato` | JetBrainsMono Nerd Font | Lato | Default pair |
+| `monaco-lato` | Monaco | Lato | Default on macOS |
+| `jetbrains-lato` | JetBrainsMono Nerd Font | Lato | Default on other systems |
 | `jetbrains-inter` | JetBrainsMono Nerd Font | Inter | Programming-focused pair |
 | `iosevka-source-sans` | Iosevka Nerd Font | Source Sans 3 | Compact code and readable prose |
 | `fira-ibm` | FiraCode Nerd Font | IBM Plex Sans | Ligatures and readable prose |
@@ -58,13 +59,19 @@ Restart GUI Emacs after changing the pair.
 
 ## Font sizes
 
-The base GUI size is `14` points.
+The base GUI size is 13 points with Monaco and 14 points with the other pairs.
 
-Change `my/gui-font-size` to set a different base size.
+Change `my/gui-font-size` for prose or `my/gui-mono-font-size` for fixed-pitch text.
 
 Fontaine also provides a `large` preset for temporary magnification.
 
 Use `M-x fontaine-set-preset` to select a preset during a session.
+
+## GUI window padding
+
+`spacious-padding-mode` adds 14 pixels inside the frame edge and 16 pixels on either side of window text.
+One-pixel gray dividers mark both sides of a split.
+Run `M-x spacious-padding-mode` to toggle the padding.
 
 ## Reproduce the setup
 
@@ -107,7 +114,8 @@ Emacs lists that face before `markdown-code-face`, so the proportional family wi
 `my/markdown-fixed-pitch-code` adds the fixed-pitch family and relative height before the syntax faces on each fence.
 This keeps syntax colours and weights intact.
 The same hook remaps `markdown-table-face` in GUI buffers.
-`my/markdown-mono-scale` sets both sizes to 80% of the prose size.
+`my/markdown-mono-scale` sets both sizes to 13 points with Monaco in the regular preset.
+Other pairs use 80% of the prose size.
 Inline code and its backticks use the same scale.
 
 ## Wrapped tables in the editor

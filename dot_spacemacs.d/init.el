@@ -8,17 +8,23 @@
 
 (defconst my/font-pairs
   '((ibm-plex :fixed "IBM Plex Mono" :variable "IBM Plex Sans")
+    (monaco-lato :fixed "Monaco" :variable "Lato")
     (jetbrains-lato :fixed "JetBrainsMono Nerd Font" :variable "Lato")
     (jetbrains-inter :fixed "JetBrainsMono Nerd Font" :variable "Inter")
     (iosevka-source-sans :fixed "Iosevka Nerd Font" :variable "Source Sans 3")
     (fira-ibm :fixed "FiraCode Nerd Font" :variable "IBM Plex Sans"))
   "Font pairs for programming and prose.")
 
-(defconst my/default-font-pair 'jetbrains-lato
+(defconst my/default-font-pair
+  (if (eq system-type 'darwin) 'monaco-lato 'jetbrains-lato)
   "Font pair used by GUI Emacs.")
 
 (defconst my/gui-font-size 14
-  "Base GUI font size in points.")
+  "GUI prose font size in points.")
+
+(defconst my/gui-mono-font-size
+  (if (eq my/default-font-pair 'monaco-lato) 13 my/gui-font-size)
+  "Base fixed-pitch GUI font size in points.")
 
 (defun my/font-family (role)
   "Return ROLE from `my/default-font-pair'."
@@ -442,7 +448,7 @@ It should only modify the values of Spacemacs settings."
    ;; a non-negative integer (pixel size), or a floating-point (point size).
    ;; Point size is recommended, because it's device independent. (default 10.0)
    dotspacemacs-default-font `(,(my/font-family :fixed)
-                               :size ,(float my/gui-font-size)
+                               :size ,(float my/gui-mono-font-size)
                                :weight normal
                                :width normal)
 
@@ -1168,13 +1174,13 @@ before packages are loaded."
             (t ; our shared fallback properties
              :default-family ,(my/font-family :fixed)
              :default-weight normal
-             :default-height ,(* 10 my/gui-font-size)
+             :default-height ,(* 10 my/gui-mono-font-size)
              :fixed-pitch-family ,(my/font-family :fixed)
              :fixed-pitch-weight normal
              :fixed-pitch-height 1.0
              :variable-pitch-family ,(my/font-family :variable)
              :variable-pitch-weight normal
-             :variable-pitch-height 1.0
+             :variable-pitch-height ,(/ (float my/gui-font-size) my/gui-mono-font-size)
              ;; No :bold-family or :italic-family here. With a family set,
              ;; every face that inherits `bold' or `italic' renders in the
              ;; proportional font, also in code, shell and minibuffer text.
@@ -1266,18 +1272,23 @@ before packages are loaded."
     ;; Vector output stays sharp at any zoom for large diagrams.
     (setq mermaid-output-format ".svg"))
 
-                                        ; (use-package spacious-padding
-  ;;   :config
-  ;;   (setq spacious-padding-widths
-  ;;         '(
-  ;;           ;; :internal-border-width 14
-  ;;           :header-line-width 4
-  ;;           :mode-line-width 6
-  ;;           :tab-width 4
-  ;;           :right-divider-width 14
-  ;;           ;; :scroll-bar-width 8
-  ;;           ))
-  ;;   (spacious-padding-mode 1))
+  (use-package spacious-padding
+    :if (or (daemonp) (display-graphic-p))
+    :demand t
+    :config
+    (setq spacious-padding-widths
+          '(:internal-border-width 14
+            :fringe-width 16
+            :right-divider-width 1
+            :mode-line-width 4))
+    (setq window-divider-default-places t
+          window-divider-default-right-width 1
+          window-divider-default-bottom-width 1)
+    (face-spec-set 'window-divider
+                   '((((background light)) :foreground "#B0B0B0")
+                     (((background dark)) :foreground "#686868")))
+    (window-divider-mode 1)
+    (spacious-padding-mode 1))
 
   (defun my/enable-document-variable-pitch ()
     (when (display-graphic-p)
@@ -1302,7 +1313,10 @@ Nested lists then collapse and wrapped lines miss their first-line text."
     (when (display-graphic-p)
       (font-lock-add-keywords nil my/org-fixed-pitch-keywords 'append)))
 
-  (defconst my/markdown-mono-scale 0.80
+  (defconst my/markdown-mono-scale
+    (if (eq my/default-font-pair 'monaco-lato)
+        (/ (float my/gui-mono-font-size) my/gui-font-size)
+      0.80)
     "Scale editable GUI Markdown tables and code relative to prose.")
 
   (defun my/markdown-fixed-pitch-code ()

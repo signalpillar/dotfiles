@@ -2,6 +2,10 @@
 
 ## 2026-12-18
 
+* **Change** [GUI font pairs](architecture/emacs-fonts.md) default to 13-point Monaco and 14-point Lato on macOS.
+
+* **Change** [GUI window padding](architecture/emacs-fonts.md) adds wider margins around text and between splits.
+
 * **Change** [GUI typography](architecture/emacs-fonts.md) uses a charcoal default foreground in light themes.
   The base GUI and Markdown reader sizes are 14 points.
 

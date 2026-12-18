@@ -101,7 +101,7 @@
     (shr-tag-pre dom)
     (add-face-text-property
      start (point) `(:inherit fixed-pitch :extend t
-                     :height ,(markdown-reader--height 0.78)
+                     :height ,(markdown-reader--height (/ 13.0 14))
                      :background ,(markdown-reader--shade 0.07))))
   (shr-ensure-paragraph))
 
@@ -111,7 +111,7 @@
   (face-remap-set-base 'shr-h1 :height 1.45 :weight 'semi-bold)
   (face-remap-set-base 'shr-h2 :height 1.25 :weight 'semi-bold)
   (face-remap-set-base 'shr-h3 :height 1.1 :weight 'semi-bold)
-  (face-remap-add-relative 'shr-code :height 0.88 :background (markdown-reader--shade 0.07))
+  (face-remap-add-relative 'shr-code :height (/ 13.0 14) :background (markdown-reader--shade 0.07))
   (setq-local line-spacing 0.25))
 
 (keymap-set markdown-reader-mode-map "q" (lambda () (interactive) (quit-window t)))
