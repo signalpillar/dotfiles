@@ -1334,6 +1334,8 @@ backticks make `markdown-match-code' expensive."
   (add-hook 'markdown-mode-hook #'my/enable-document-variable-pitch)
   (add-hook 'markdown-mode-hook #'my/markdown-fixed-pitch-code)
   (add-hook 'markdown-mode-hook #'my/markdown-defer-jit-lock-on-tables)
+  (with-eval-after-load 'markdown-mode
+    (load (expand-file-name "markdown-reader.el" dotspacemacs-directory)))
 
   (custom-set-faces
    '(org-link ((t (:underline nil :weight normal :slant normal :background nil))))

@@ -9,6 +9,8 @@ sources:
     resource: /Brewfile
   - id: dot-spacemacs-d-init-el
     resource: /dot_spacemacs.d/init.el
+  - id: markdown-reader
+    resource: /dot_spacemacs.d/markdown-reader.el
   - id: run-onchange-setup-box-sh-tmpl
     resource: /run_onchange_setup_box.sh.tmpl
 ---
@@ -19,7 +21,7 @@ Chezmoi installs the fonts and deploys the Spacemacs configuration.
 
 ## Font roles
 
-GUI Emacs uses a fixed-pitch font for code, tables, and source blocks.
+GUI Emacs uses a fixed-pitch font for code, editable tables, and source blocks.
 
 GUI Emacs uses a variable-pitch font for Org and Markdown prose.
 
@@ -72,7 +74,15 @@ chezmoi apply
 
 Open an Org or Markdown buffer in a GUI frame to verify the result.
 
-Code, tables, and inline code remain fixed pitch.
+Code, editable tables, and inline code remain fixed pitch.
+
+## Markdown reader
+
+In a GUI Markdown buffer, press `SPC c R` to read a snapshot of the current text.
+Pandoc converts the buffer to HTML.
+Emacs uses the variable-pitch font for table cells and wraps each cell independently.
+Press `q` to return to the source.
+See [Markdown table layout](../investigations/markdown-table-reader.md) for the cause and verification steps.
 
 ## Markdown fenced code
 

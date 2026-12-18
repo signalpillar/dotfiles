@@ -1,5 +1,17 @@
 # Bundle Update Log
 
+## 2026-12-18
+
+* **Fix** [Markdown code colours](investigations/markdown-table-reader.md).
+  The reader maps Pandoc syntax classes to Emacs Font Lock faces inside code blocks.
+
+* **Fix** [Markdown reader formatting](investigations/markdown-table-reader.md).
+  The reader preserves bold and italic text, sizes headings by level, and shades fixed-pitch code blocks.
+
+* **Add** [Markdown table layout](investigations/markdown-table-reader.md) and update [Emacs fonts](architecture/emacs-fonts.md).
+  The GUI reader uses Pandoc and SHR to wrap table cells independently.
+  The editor keeps fixed-pitch tables.
+
 ## 2026-12-14
 
 * **Add**: `dot_spacemacs.d/init.el` enables the Spacemacs `pdf` layer, so GUI Emacs opens PDF files in `pdf-tools`. `Brewfile` installs `poppler`, `pkgconf`, `autoconf` and `automake`, which the `epdfinfo` server build needs. The `overview` concept needs no change.

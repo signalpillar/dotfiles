@@ -12,6 +12,8 @@
 
 ## Emacs and Spacemacs
 
+* [Why Markdown table rows wrapped across columns in GUI Emacs](markdown-table-reader.md)
+
 * [Spacemacs SPC / showed no results: rg waited on a pipe](counsel-rg-pipe-stdin.md)
 * [Why Spacemacs asked for doric-almond-theme](doric-almond-theme-package.md)
 * [dired-quick-sort said insert-directory-program is not GNU ls](gnu-ls-uutils-dired.md)
