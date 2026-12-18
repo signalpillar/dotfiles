@@ -250,6 +250,7 @@ This function should only modify configuration layer settings."
                                       ob-restclient
                                       ob-graphql
                                       pbcopy
+                                      mermaid-mode
                                       ;; https://github.com/borkdude/cljbang.el
                                       (cljbang :location (recipe :fetcher github :repo "borkdude/cljbang.el"))
                                       ;; https://github.com/agzam/remoto.el
@@ -401,6 +402,8 @@ It should only modify the values of Spacemacs settings."
    ;; `:location' to download the theme package, refer the themes section in
    ;; DOCUMENTATION.org for the full theme specifications.
    dotspacemacs-themes '(
+                         (writer :location local :package writer)
+                         (writer-dark :location local :package writer-dark)
                          leuven-dark
                          paper
                          tango
@@ -1249,6 +1252,18 @@ before packages are loaded."
     :config
     (require 'cljbang-mode))
 
+  ;; https://github.com/abrochard/mermaid-mode
+  ;; Compile with mmdc from `npm install -g @mermaid-js/mermaid-cli`.
+  ;; Shim path survives node upgrades; plain "mmdc" also resolves
+  ;; via exec-path-from-shell on macOS.
+  (use-package mermaid-mode
+    :ensure t
+    :mode ("\\.mmd\\'" . mermaid-mode)
+    :config
+    (setq mermaid-mmdc-location "/Users/signalpillar/.local/share/mise/shims/mmdc")
+    ;; Vector output stays sharp at any zoom for large diagrams.
+    (setq mermaid-output-format ".svg"))
+
                                         ; (use-package spacious-padding
   ;;   :config
   ;;   (setq spacious-padding-widths
@@ -1352,6 +1367,14 @@ backticks make `markdown-match-code' expensive."
    '(markdown-inline-code-face ((t (:inherit fixed-pitch)))))
   (setq org-activate-links '(bracket angle radio tag date footnote))
 
+  ;; mermaid-mode defines org-babel-execute:mermaid but ships no
+  ;; ob-mermaid.el, which org-babel-do-load-languages below would
+  ;; require and fail on. Load the mode eagerly and satisfy the
+  ;; feature so startup succeeds.
+  (require 'mermaid-mode)
+  (unless (featurep 'ob-mermaid)
+    (provide 'ob-mermaid))
+
   (org-babel-do-load-languages
    'org-babel-load-languages
    '(
@@ -1364,6 +1387,7 @@ backticks make `markdown-match-code' expensive."
      (makefile . t)
      (ocaml . t)
      (js . t)
+     (mermaid . t)
      (org . t)
      (perl . t)
      (python . t)
