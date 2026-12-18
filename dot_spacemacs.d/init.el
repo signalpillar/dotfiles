@@ -195,6 +195,7 @@ This function should only modify configuration layer settings."
      ;; James Cherti terminal performance settings for vterm/eat/term.
      ;; See okf/architecture/term-speed-layer.md
      sp-term-speed
+     sp-markdown-reader
      ;; spell-checking
      syntax-checking
      ;; version-control
@@ -1279,42 +1280,36 @@ Nested lists then collapse and wrapped lines miss their first-line text."
     (when (display-graphic-p)
       (font-lock-add-keywords nil my/org-fixed-pitch-keywords 'append)))
 
+  (defconst my/markdown-mono-scale 0.80
+    "Scale editable GUI Markdown tables and code relative to prose.")
+
   (defun my/markdown-fixed-pitch-code ()
-    "Use the fixed-pitch family on Markdown code faces.
-Native code-block fontification copies `font-lock' faces onto the
-fence. Those faces inherit `default'. `variable-pitch-mode' remaps
-`default' to the proportional font, and that face is listed before
-`markdown-code-face'."
+    "Keep table columns and fenced code aligned in GUI Markdown buffers."
     (when (display-graphic-p)
-      (let ((family (face-attribute 'fixed-pitch :family nil 'default)))
-        (dolist (face '(font-lock-builtin-face
-                        font-lock-comment-delimiter-face
-                        font-lock-comment-face
-                        font-lock-constant-face
-                        font-lock-doc-face
-                        font-lock-function-name-face
-                        font-lock-keyword-face
-                        font-lock-preprocessor-face
-                        font-lock-string-face
-                        font-lock-type-face
-                        font-lock-variable-name-face
-                        font-lock-warning-face
-                        font-lock-bracket-face
-                        font-lock-delimiter-face
-                        font-lock-escape-face
-                        font-lock-function-call-face
-                        font-lock-misc-punctuation-face
-                        font-lock-number-face
-                        font-lock-operator-face
-                        font-lock-property-name-face
-                        font-lock-property-use-face
-                        font-lock-punctuation-face
-                        font-lock-regexp-face
-                        font-lock-variable-use-face
-                        markdown-pre-face
-                        markdown-language-keyword-face
-                        markdown-language-info-face))
-          (face-remap-add-relative face (list :family family))))))
+      (let ((style (list :family (face-attribute 'fixed-pitch :family nil 'default)
+                         :height my/markdown-mono-scale)))
+        (face-remap-add-relative 'markdown-table-face style)
+        (face-remap-add-relative 'markdown-inline-code-face style)
+        ;; Match only backticks that Markdown already marked as delimiters.
+        (font-lock-add-keywords
+         nil `(("`+" (0 (let ((faces (ensure-list (get-text-property (match-beginning 0) 'face))))
+                          (when (and (memq 'markdown-markup-face faces)
+                                     (not (memq 'markdown-code-face faces))
+                                     (not (memq 'markdown-table-face faces)))
+                            ',style)) prepend))) 'append)
+        (face-remap-add-relative 'markdown-pre-face :family (plist-get style :family))
+        ;; Native syntax faces can override the family and size of markdown-code-face.
+        ;; Prepend only those attributes so token colours and weights survive.
+        (font-lock-add-keywords
+         nil
+         (mapcar (lambda (matcher) `(,matcher (0 ',style prepend)))
+                 '(markdown-match-gfm-open-code-blocks
+                   markdown-match-gfm-code-blocks
+                   markdown-match-gfm-close-code-blocks
+                   markdown-match-fenced-start-code-block
+                   markdown-match-fenced-code-blocks
+                   markdown-match-fenced-end-code-block))
+         'append))))
 
   (defun my/markdown-defer-jit-lock-on-tables ()
     "Defer jit-lock in buffers with large GFM tables.
@@ -1334,8 +1329,6 @@ backticks make `markdown-match-code' expensive."
   (add-hook 'markdown-mode-hook #'my/enable-document-variable-pitch)
   (add-hook 'markdown-mode-hook #'my/markdown-fixed-pitch-code)
   (add-hook 'markdown-mode-hook #'my/markdown-defer-jit-lock-on-tables)
-  (with-eval-after-load 'markdown-mode
-    (load (expand-file-name "markdown-reader.el" dotspacemacs-directory)))
 
   (custom-set-faces
    '(org-link ((t (:underline nil :weight normal :slant normal :background nil))))

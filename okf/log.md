@@ -2,6 +2,19 @@
 
 ## 2026-12-18
 
+* **Add** [Wrapped tables in the Markdown editor](architecture/emacs-fonts.md).
+  The GUI displays wrapped cells without rewriting Markdown.
+  Press `SPC c W` to toggle the display.
+
+* **Change** [Editable Markdown fonts](architecture/emacs-fonts.md).
+  GUI tables and fenced code use 80% of the prose size.
+  Inline code and its backticks use the same scale.
+  The separate reader retains its sizes.
+
+* **Change** [Markdown reader packaging and typography](architecture/emacs-fonts.md).
+  The private `sp-markdown-reader` layer loads the local package on demand.
+  The reader uses Inter Variable, semibold headings and smaller table and code fonts.
+
 * **Fix** [Markdown code colours](investigations/markdown-table-reader.md).
   The reader maps Pandoc syntax classes to Emacs Font Lock faces inside code blocks.
 

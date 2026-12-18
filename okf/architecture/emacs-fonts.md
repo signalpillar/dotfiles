@@ -10,7 +10,9 @@ sources:
   - id: dot-spacemacs-d-init-el
     resource: /dot_spacemacs.d/init.el
   - id: markdown-reader
-    resource: /dot_spacemacs.d/markdown-reader.el
+    resource: /dot_emacs.d/private/sp-markdown-reader/local/markdown-reader/markdown-reader.el
+  - id: markdown-reader-layer
+    resource: /dot_emacs.d/private/sp-markdown-reader/packages.el
   - id: run-onchange-setup-box-sh-tmpl
     resource: /run_onchange_setup_box.sh.tmpl
 ---
@@ -80,19 +82,44 @@ Code, editable tables, and inline code remain fixed pitch.
 
 In a GUI Markdown buffer, press `SPC c R` to read a snapshot of the current text.
 Pandoc converts the buffer to HTML.
-Emacs uses the variable-pitch font for table cells and wraps each cell independently.
+The private `sp-markdown-reader` layer loads the local `markdown-reader` package on first use.
+The reader uses Inter Variable when available and falls back to the active variable-pitch family.
+It uses 16-point body text, semibold headings and smaller table cells.
+SHR measures each cell with its display font before it wraps the text.
+Code uses the active fixed-pitch family.
+To change the family or size, run `M-x customize-group RET markdown-reader RET`.
+Reopen the reader to see changes.
 Press `q` to return to the source.
 See [Markdown table layout](../investigations/markdown-table-reader.md) for the cause and verification steps.
 
-## Markdown fenced code
+## Editable Markdown tables and fenced code
 
 Spacemacs sets `markdown-fontify-code-blocks-natively` to `t`.
 A tagged fence then uses the language mode's `font-lock` faces.
 Those faces inherit `default`.
 `variable-pitch-mode` remaps `default` to the proportional font.
 Emacs lists that face before `markdown-code-face`, so the proportional family wins.
-`my/markdown-fixed-pitch-code` remaps those faces to the `fixed-pitch` family.
-The function runs from `markdown-mode-hook`.
+`my/markdown-fixed-pitch-code` adds the fixed-pitch family and relative height before the syntax faces on each fence.
+This keeps syntax colours and weights intact.
+The same hook remaps `markdown-table-face` in GUI buffers.
+`my/markdown-mono-scale` sets both sizes to 80% of the prose size.
+Inline code and its backticks use the same scale.
+
+## Wrapped tables in the editor
+
+The `sp-markdown-reader` layer installs `markdown-table-wrap` from MELPA.
+GUI Markdown buffers enable its display-only companion, `markdown-table-wrap-pretty`.
+The companion wraps each cell when the window width changes.
+The layer gives the display overlays a fixed-pitch face so the column borders align.
+
+* On a table, press `SPC c W` to switch between wrapped cells and Markdown source.
+* Outside a table, press `SPC c W` to toggle all tables.
+* To edit a specific cell, reveal the source first.
+  An edit also removes the overlays for that table.
+* After editing, press `SPC c W` on the table to wrap it again.
+
+The overlays leave the saved file and copied text unchanged.
+The separate `markdown-table-wrap` command rewrites rows and can change how other Markdown tools interpret the table.
 
 ## Org indent
 
