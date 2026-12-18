@@ -26,6 +26,10 @@ Chezmoi installs the fonts and deploys the Spacemacs configuration.
 GUI Emacs uses a fixed-pitch font for code, editable tables, and source blocks.
 
 GUI Emacs uses a variable-pitch font for Org and Markdown prose.
+The default preset uses Lato for prose in GUI Org and Markdown buffers.
+The regular Lato preset uses the base font size for prose.
+In light GUI themes, text that inherits the default foreground uses charcoal.
+Syntax faces with explicit colours keep their theme colours.
 
 This separation keeps code aligned and improves document reading.
 
@@ -35,7 +39,8 @@ The mapping lives in `dot_spacemacs.d/init.el` as `my/font-pairs`.
 
 | Pair | Fixed pitch | Variable pitch | Use |
 | --- | --- | --- | --- |
-| `ibm-plex` | IBM Plex Mono | IBM Plex Sans | Default balanced pair |
+| `ibm-plex` | IBM Plex Mono | IBM Plex Sans | Programming and prose |
+| `jetbrains-lato` | JetBrainsMono Nerd Font | Lato | Default pair |
 | `jetbrains-inter` | JetBrainsMono Nerd Font | Inter | Programming-focused pair |
 | `iosevka-source-sans` | Iosevka Nerd Font | Source Sans 3 | Compact code and readable prose |
 | `fira-ibm` | FiraCode Nerd Font | IBM Plex Sans | Ligatures and readable prose |
@@ -45,7 +50,7 @@ Change `my/default-font-pair` to select a pair.
 For example:
 
 ```elisp
-(defconst my/default-font-pair 'jetbrains-inter
+(defconst my/default-font-pair 'jetbrains-lato
   "Font pair used by GUI Emacs.")
 ```
 
@@ -53,11 +58,11 @@ Restart GUI Emacs after changing the pair.
 
 ## Font sizes
 
-The default size is `15.0` points.
+The base GUI size is `14` points.
 
-Increase the size to `16.0` or `17.0` for a larger display.
+Change `my/gui-font-size` to set a different base size.
 
-Fontaine presets also provide `medium` and `large` sizes.
+Fontaine also provides a `large` preset for temporary magnification.
 
 Use `M-x fontaine-set-preset` to select a preset during a session.
 
@@ -84,7 +89,7 @@ In a GUI Markdown buffer, press `SPC c R` to read a snapshot of the current text
 Pandoc converts the buffer to HTML.
 The private `sp-markdown-reader` layer loads the local `markdown-reader` package on first use.
 The reader uses Inter Variable when available and falls back to the active variable-pitch family.
-It uses 16-point body text, semibold headings and smaller table cells.
+It uses 14-point body text, semibold headings and smaller table cells.
 SHR measures each cell with its display font before it wraps the text.
 Code uses the active fixed-pitch family.
 To change the family or size, run `M-x customize-group RET markdown-reader RET`.

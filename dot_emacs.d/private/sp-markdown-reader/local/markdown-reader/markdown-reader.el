@@ -26,7 +26,7 @@
   "Preferred prose family.  Use the variable-pitch face if unavailable."
   :type 'string)
 
-(defcustom markdown-reader-font-size 16
+(defcustom markdown-reader-font-size 14
   "Body size in points.  Other sizes scale with this value."
   :type '(integer :validate (lambda (widget)
                               (unless (> (widget-value widget) 0) widget))))

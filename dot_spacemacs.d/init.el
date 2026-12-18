@@ -8,13 +8,17 @@
 
 (defconst my/font-pairs
   '((ibm-plex :fixed "IBM Plex Mono" :variable "IBM Plex Sans")
+    (jetbrains-lato :fixed "JetBrainsMono Nerd Font" :variable "Lato")
     (jetbrains-inter :fixed "JetBrainsMono Nerd Font" :variable "Inter")
     (iosevka-source-sans :fixed "Iosevka Nerd Font" :variable "Source Sans 3")
     (fira-ibm :fixed "FiraCode Nerd Font" :variable "IBM Plex Sans"))
   "Font pairs for programming and prose.")
 
-(defconst my/default-font-pair 'jetbrains-inter
+(defconst my/default-font-pair 'jetbrains-lato
   "Font pair used by GUI Emacs.")
+
+(defconst my/gui-font-size 14
+  "Base GUI font size in points.")
 
 (defun my/font-family (role)
   "Return ROLE from `my/default-font-pair'."
@@ -438,7 +442,7 @@ It should only modify the values of Spacemacs settings."
    ;; a non-negative integer (pixel size), or a floating-point (point size).
    ;; Point size is recommended, because it's device independent. (default 10.0)
    dotspacemacs-default-font `(,(my/font-family :fixed)
-                               :size 15.0
+                               :size ,(float my/gui-font-size)
                                :weight normal
                                :width normal)
 
@@ -1154,11 +1158,9 @@ before packages are loaded."
     :if (or (daemonp) (display-graphic-p))
     :config
     (setq fontaine-presets
-          `((regular
-             :default-height 140)
+          `((regular)
             (medium
-             :default-weight semilight
-             :default-height 140)
+             :default-weight semilight)
             (large
              :default-weight semilight
              :default-height 180
@@ -1166,13 +1168,13 @@ before packages are loaded."
             (t ; our shared fallback properties
              :default-family ,(my/font-family :fixed)
              :default-weight normal
-             ;; :default-height 100
+             :default-height ,(* 10 my/gui-font-size)
              :fixed-pitch-family ,(my/font-family :fixed)
              :fixed-pitch-weight normal
              :fixed-pitch-height 1.0
              :variable-pitch-family ,(my/font-family :variable)
              :variable-pitch-weight normal
-             :variable-pitch-height 1.08
+             :variable-pitch-height 1.0
              ;; No :bold-family or :italic-family here. With a family set,
              ;; every face that inherits `bold' or `italic' renders in the
              ;; proportional font, also in code, shell and minibuffer text.
@@ -1280,6 +1282,11 @@ before packages are loaded."
   (defun my/enable-document-variable-pitch ()
     (when (display-graphic-p)
       (variable-pitch-mode 1)))
+
+  ;; Text that inherits the default foreground shares this colour.
+  (face-spec-set 'default
+                 '((((type graphic mac haiku) (background light))
+                    :foreground "#505050")))
 
   (defconst my/org-fixed-pitch-keywords
     '(("^[ \t]+" 0 'fixed-pitch append)

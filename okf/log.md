@@ -2,6 +2,12 @@
 
 ## 2026-12-18
 
+* **Change** [GUI typography](architecture/emacs-fonts.md) uses a charcoal default foreground in light themes.
+  The base GUI and Markdown reader sizes are 14 points.
+
+* **Change** [GUI Emacs fonts](architecture/emacs-fonts.md) default to JetBrains Mono Nerd Font and Lato.
+  The macOS and Linux setup installs Lato.
+
 * **Add** [Wrapped tables in the Markdown editor](architecture/emacs-fonts.md).
   The GUI displays wrapped cells without rewriting Markdown.
   Press `SPC c W` to toggle the display.
