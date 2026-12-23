@@ -10,8 +10,9 @@
 # ==========================
 # # The config file consists of simple key-value pairs,
 # # separated by equals signs.
+font-family = Monaco
 # font-family = Fira Code
-font-family = IBM Plex Mono
+# font-family = IBM Plex Mono
 # font-family = Go Mono
 # font-family = Cascadia Code
 # font-family = Inconsolata
@@ -39,5 +40,5 @@ font-family = IBM Plex Mono
 
 adjust-cursor-thickness = 10
 
-# theme = Monokai Pro
-theme = CLRS
+theme = Monokai Pro
+# theme = CLRS

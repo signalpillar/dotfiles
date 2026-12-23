@@ -3,7 +3,6 @@
 
 tap "buo/cask-upgrade"
 tap "d12frosted/emacs-plus"
-tap "abue-ammar/tinycast"
 tap "nikitabobko/tap"
 
 # Core Tools

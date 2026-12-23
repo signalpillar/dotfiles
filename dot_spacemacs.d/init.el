@@ -91,6 +91,7 @@ This function should only modify configuration layer settings."
      ;; Uncomment some layer names and press `SPC f e R' (Vim style) or
      ;; `M-m f e R' (Emacs style) to install them.
      ;; ----------------------------------------------------------------
+     github-copilot
      (auto-completion
       :variables
       auto-completion-enable-sort-by-usage t
@@ -1034,6 +1035,8 @@ configuration.
 Put your configuration code here, except for variables that should be set
 before packages are loaded."
   (require 'editorconfig) ;; dependency
+
+  (gptel-make-gh-copilot "Copilot")
 
   ;; Terminal clipboard via OSC 52. In a TTY frame (SSH/mosh + tmux +
   ;; Ghostty), Emacs cannot reach the host Mac clipboard through X11 or

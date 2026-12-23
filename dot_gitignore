@@ -28,3 +28,5 @@ runtime
 
 # ignore tags-file
 TAGS
+
+**/.claude/settings.local.json

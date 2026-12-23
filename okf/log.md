@@ -1,5 +1,14 @@
 # Bundle Update Log
 
+## 2026-12-23
+
+* **Update**: `Brewfile` drops the dead `abue-ammar/tinycast` tap.
+  `run_onchange_brew.sh.tmpl` trusts the `buo/cask-upgrade/cu` command and the `nikitabobko/tap/aerospace` cask.
+* **Add**: `dot_spacemacs.d/init.el` enables the Spacemacs `github-copilot` layer and registers the `gptel-make-gh-copilot` backend as `Copilot`.
+  New local themes `dot_emacs.d/private/local/writer/writer-theme.el` and `dot_emacs.d/private/local/writer-dark/writer-dark-theme.el` provide Writer light and dark palettes.
+* **Update**: Kitty uses the Alucard theme. Ghostty uses Monaco and Monokai Pro. `dot_gitignore` ignores `.claude/settings.local.json`.
+  No concept needs a change.
+
 ## 2026-12-18
 
 * **Change** [GUI font pairs](architecture/emacs-fonts.md) default to 13-point Monaco and 14-point Lato on macOS.
