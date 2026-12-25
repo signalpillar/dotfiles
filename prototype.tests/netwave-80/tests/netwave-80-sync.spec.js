@@ -1,4 +1,4 @@
-const { test, expect, open, status, key, start, executablePath } = require("./harness");
+const { test, expect, open, status, key, start, executablePath, url } = require("./harness");
 const { startFakeRelay, NostrTools } = require("../../nostr/tests/fake-relay");
 
 const args = ["--autoplay-policy=no-user-gesture-required"];
@@ -50,9 +50,12 @@ test("memories and the last station reach a second device, encrypted", async ({ 
   await key(b.page, "Recent").click();
   await expect(b.page.locator("#list .pick span:nth-child(2)")).toHaveText(["Radio Paradise - Mellow Mix", "Radio Paradise - Main Mix"]);
 
-  // The newest station of any device is the start station after a reload.
+  // The plain address starts on the newest station of any device. An address with a station keeps that station.
   await expect.poll(() => label("played").length).toBe(2);
   await a.page.reload();
+  await expect(a.page.locator("html[data-sync=ready]")).toHaveCount(1);
+  await expect(a.page.locator("#label")).toHaveText("Radio Paradise - Main Mix");
+  await a.page.goto(url());
   await expect(a.page.locator("#label")).toHaveText("Radio Paradise - Mellow Mix");
   expect([...a.errors, ...b.errors]).toEqual([]);
   await a.context.close(); await b.context.close();

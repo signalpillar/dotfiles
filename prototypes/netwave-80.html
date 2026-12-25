@@ -31,7 +31,7 @@
     "failed": "NO SIGNAL - TRY THE NEXT STATION", "loading": "SCANNING THE BAND", "empty": "NO STATIONS FOUND",
     "offline": "DIRECTORY NOT AVAILABLE", "store": "PRESS 1 TO 6 TO STORE", "stored": "STORED IN MEMORY", "blocked": "PRESS PLAY",
     "recording": "RECORDING", "recorded": "TAPE STORED - SEE THE TAPES BAND", "recMemory": "TAPE NOT STORED ON DISK - SAVE IT NOW", "recError": "RECORDING FAILED",
-    "recNeedsRadio": "START A STATION, THEN PRESS REC", "recDirect": "THIS STATION BLOCKS RECORDING", "noTapes": "NO TAPES - PRESS REC ON A STATION", "tapePlaying": "TAPE PLAYING", "noRecent": "NO STATIONS PLAYED YET", "lastPlayed": "YOUR LAST STATION - PRESS POWER", "tapePreset": "A TAPE CANNOT GO IN STATION MEMORY",
+    "recNeedsRadio": "START A STATION, THEN PRESS REC", "recDirect": "THIS STATION BLOCKS RECORDING", "noTapes": "NO TAPES - PRESS REC ON A STATION", "tapePlaying": "TAPE PLAYING", "shared": "SHARED STATION - PRESS POWER", "noRecent": "NO STATIONS PLAYED YET", "lastPlayed": "YOUR LAST STATION - PRESS POWER", "tapePreset": "A TAPE CANNOT GO IN STATION MEMORY",
     "direct": "ON AIR - THIS STATION BLOCKS EQ AND METERS"
   },
   "faces": { "default": "rack", "list": [{ "id": "rack", "label": "Silver rack", "has3d": true }, { "id": "gold", "label": "Gold" }], "label": "Look of the radio" },
@@ -54,6 +54,7 @@
     "spectrum": { "label": "Spectrum (Hz)", "minDb": -65, "maxDb": -5, "releaseDbPerSecond": 45 },
     "text": { "ampName": "Stereo control amplifier NA-1000", "meterName": "Level meter unit NM-7", "band": "Band", "panel": "Sound panel", "peak": "Peak" }
   },
+  "share": { "param": "station", "title": "{station} - {page}", "notFound": "The station in this link was not found.", "offline": "The station in this link did not load, because the station directory did not answer." },
   "links": { "directory": "https://www.radio-browser.info/" },
   "icons": {
     "power": { "line": "M12 3v9M7.05 6.3a8 8 0 1 0 9.9 0" }, "down": { "line": "M15 5l-7 7 7 7" }, "up": { "line": "M9 5l7 7-7 7" },
@@ -744,6 +745,7 @@ function connect(useDirect, tries) {
 function play() {
   if (!on) { on = true; }
   buildGraph(); ctx.resume();
+  link.show(S.station);
   connect(false, 0);
 }
 function stop() { token++; drop(); setStatus(on ? 'stopped' : 'standby'); }
@@ -889,6 +891,35 @@ function clean(rows) {
 }
 // The directory asks players to report a station start. It ranks stations with this count.
 const ping = st => { if (st.id) api('/json/url/' + encodeURIComponent(st.id)).catch(() => {}); };
+// ---------- station link: the address names the station, so you can share it ----------
+// A link holds a station name and, for a directory station, its directory id. It never holds a stream address.
+const link = (() => {
+  const H = M.share, slug = t => t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const ID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  const code = st => {
+    if (st.tape) return '';
+    const own = M.stations.find(s => s.url === st.url);
+    return own ? slug(own.name) : ID.test(st.id || '') ? [slug(st.name), st.id].filter(Boolean).join('.') : '';
+  };
+  function show(st) {
+    const u = new URL(location.href), c = code(st);
+    if (c) u.searchParams.set(H.param, c); else u.searchParams.delete(H.param);
+    try { history.replaceState(null, '', u); } catch (e) { /* some browsers refuse this for a local file */ }
+    document.title = c ? H.title.replace('{station}', () => st.name).replace('{page}', () => M.text.title) : M.text.title;
+  }
+  async function open() {
+    const c = new URLSearchParams(location.search).get(H.param);
+    if (!c) return;
+    tuned = true; // the link has priority over the last station of your other devices
+    const before = S.station, id = c.match(ID)?.[0], say = t => window.PrototypeShell?.toast(t);
+    let st = M.stations.find(s => slug(s.name) === c);
+    if (!st && id) { try { st = clean(await api('/json/stations/byuuid/' + id))[0]; } catch (e) { return say(H.offline); } }
+    if (on || S.station !== before) return; // you selected a station while the link loaded
+    if (!st) return say(H.notFound);
+    S.station = radio = st; show(st); flash('shared'); paint();
+  }
+  return { show, open };
+})();
 async function load(params) {
   const req = ++bandReq;
   flash('loading', true);
@@ -1429,6 +1460,7 @@ function tick() {
 setInterval(tick, 500); tick();
 setInterval(() => { shift++; paintDisplay(); }, M.marquee.stepMs);
 band(S.band); paint(); paintSleep(); frame();
+if (document.readyState === 'complete') link.open(); else addEventListener('load', link.open);
 disk('readonly', s => s.getAll()).then(rows => { tapes = [...tapes, ...rows.map(asTape).reverse()]; if (S.band === tapeBand.id) band(S.band); }).catch(() => {});
 }
 </script>
