@@ -8,6 +8,8 @@ const root = path.resolve(__dirname, "../../../prototypes");
 const chromeCandidates = [process.env.CHROME_PATH, "/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"];
 const executablePath = chromeCandidates.find((c) => c && fs.existsSync(c) && fs.statSync(c).isFile());
 
+const BUNDLE_URL = "https://cdn.jsdelivr.net/npm/nostr-tools@2.25.2/lib/nostr.bundle.js";
+const bundle = path.resolve(__dirname, "../../nostr/tests/fixtures/nostr.bundle.js");
 const RATE = 44100;
 const MANIFEST = /(<script type="application\/json" id="manifest">)([\s\S]*?)(<\/script>)/;
 let server;
@@ -54,7 +56,8 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => { server.closeAllConnections(); await new Promise((resolve) => server.close(resolve)); });
 
-async function open(page) {
+async function open(page, { nostr = false } = {}) {
+  await page.route(BUNDLE_URL, (route) => (nostr ? route.fulfill({ contentType: "text/javascript", path: bundle }) : route.abort()));
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route(/radio-browser\.info/, (route) => route.fulfill({

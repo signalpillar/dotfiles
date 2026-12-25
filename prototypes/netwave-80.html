@@ -14,7 +14,7 @@
   },
   "text": {
     "brand": "NETWAVE", "title": "Netwave 80",
-    "intro": "An internet radio in a 1980s Hi-Fi rack. Press POWER on the tuner to start.",
+    "intro": "An internet radio in a 1980s Hi-Fi rack. Press POWER on the tuner to start. Sign in at the top to keep your station memories and last stations on all your devices.",
     "keys": "Keys: Space = play or stop, Left and Right = tune, Up and Down = volume, 1 to 6 = station memory, R = record. Double-click a knob or a fader to reset it.",
     "credit": "Station search uses the community directory", "creditLink": "radio-browser.info",
     "timerName": "Audio digital timer NT-54", "tunerName": "Internet synthesized tuner NX-95", "eqName": "Graphic equalizer NG-95",
@@ -31,7 +31,7 @@
     "failed": "NO SIGNAL - TRY THE NEXT STATION", "loading": "SCANNING THE BAND", "empty": "NO STATIONS FOUND",
     "offline": "DIRECTORY NOT AVAILABLE", "store": "PRESS 1 TO 6 TO STORE", "stored": "STORED IN MEMORY", "blocked": "PRESS PLAY",
     "recording": "RECORDING", "recorded": "TAPE STORED - SEE THE TAPES BAND", "recMemory": "TAPE NOT STORED ON DISK - SAVE IT NOW", "recError": "RECORDING FAILED",
-    "recNeedsRadio": "START A STATION, THEN PRESS REC", "recDirect": "THIS STATION BLOCKS RECORDING", "noTapes": "NO TAPES - PRESS REC ON A STATION", "tapePlaying": "TAPE PLAYING", "tapePreset": "A TAPE CANNOT GO IN STATION MEMORY",
+    "recNeedsRadio": "START A STATION, THEN PRESS REC", "recDirect": "THIS STATION BLOCKS RECORDING", "noTapes": "NO TAPES - PRESS REC ON A STATION", "tapePlaying": "TAPE PLAYING", "noRecent": "NO STATIONS PLAYED YET", "lastPlayed": "YOUR LAST STATION - PRESS POWER", "tapePreset": "A TAPE CANNOT GO IN STATION MEMORY",
     "direct": "ON AIR - THIS STATION BLOCKS EQ AND METERS"
   },
   "links": { "directory": "https://www.radio-browser.info/" },
@@ -39,6 +39,14 @@
     "power": { "line": "M12 3v9M7.05 6.3a8 8 0 1 0 9.9 0" }, "down": { "line": "M15 5l-7 7 7 7" }, "up": { "line": "M9 5l7 7-7 7" },
     "play": { "fill": "M6 4l14 8-14 8z" }, "stop": { "fill": "M5 5h14v14H5z" }, "rec": { "fill": "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" }
   },
+  "storage": {
+    "appId": "netwave-80",
+    "collections": {
+      "memory": { "type": "record", "fields": { "id": "string", "station": "object" }, "required": ["id", "station"] },
+      "played": { "type": "record", "fields": { "id": "string", "stations": "array" }, "required": ["id", "stations"] }
+    }
+  },
+  "sync": { "memoryId": "key-", "deviceKey": "netwave80.device", "movedKey": "netwave80.moved", "recentLimit": 30, "replayMinutes": 10 },
   "storageKey": "netwave80.v1",
   "defaults": { "volume": 5, "bass": 0, "treble": 0, "balance": 0, "loudness": false, "static": true, "eqOn": true, "link": true, "band": "house", "index": 0, "presets": [0, 4, 5, 8, 9, 12] },
   "knobs": {
@@ -114,7 +122,7 @@
   "bands": [
     { "id": "house", "label": "House" }, { "id": "top", "label": "Top" }, { "id": "jazz", "label": "Jazz", "tag": "jazz" },
     { "id": "classical", "label": "Classic", "tag": "classical" }, { "id": "80s", "label": "80s", "tag": "80s" },
-    { "id": "ambient", "label": "Ambient", "tag": "ambient" }, { "id": "electronic", "label": "Electro", "tag": "electronic" }, { "id": "news", "label": "News", "tag": "news" }, { "id": "tapes", "label": "Tapes", "tapes": true }
+    { "id": "ambient", "label": "Ambient", "tag": "ambient" }, { "id": "electronic", "label": "Electro", "tag": "electronic" }, { "id": "news", "label": "News", "tag": "news" }, { "id": "recent", "label": "Recent", "recent": true }, { "id": "tapes", "label": "Tapes", "tapes": true }
   ],
   "stations": [
     { "name": "Radio Paradise - Main Mix", "url": "https://stream.radioparadise.com/mp3-192", "country": "US", "codec": "MP3", "bitrate": 192 },
@@ -353,7 +361,11 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }
 </script>
-<!-- Shared top bar: link to all prototypes, about & terms. -->
+<!-- Shared Nostr sync (see nostr/DESIGN.md). Classic scripts, so they also load from file://. -->
+<script src="https://cdn.jsdelivr.net/npm/nostr-tools@2.25.2/lib/nostr.bundle.js" defer></script>
+<script src="nostr/store.js" defer></script>
+<script src="nostr/account.js" defer></script>
+<!-- Shared top bar: link to all prototypes, about & terms, and the Nostr account. -->
 <script src="shell.js" defer></script>
 </head>
 <body>
@@ -492,6 +504,7 @@ const surfaces = {}; // the 3D view uses the same textures
 const flatEq = () => ({ L: M.eq.bands.map(() => 0), R: M.eq.bands.map(() => 0) });
 const S = { ...M.defaults, eq: flatEq(), presets: M.defaults.presets.map(i => M.stations[i]), station: M.stations[M.defaults.index] };
 // Keep only stored values that the manifest allows.
+let hadPresets = false;
 const isStation = s => s && typeof s.name === 'string' && /^https?:/i.test(s.url);
 try {
   const saved = JSON.parse(localStorage.getItem(M.storageKey)) || {};
@@ -500,6 +513,7 @@ try {
   for (const c of ['L', 'R']) S.eq[c] = S.eq[c].map((d, i) => { const v = saved.eq?.[c]?.[i]; return Number.isFinite(v) ? Math.min(M.eq.max, Math.max(M.eq.min, v)) : d; });
   S.presets = S.presets.map((d, i) => isStation(saved.presets?.[i]) ? saved.presets[i] : d);
   if (isStation(saved.station)) S.station = saved.station;
+  hadPresets = Array.isArray(saved.presets);
   if (M.bands.some(b => b.id === saved.band)) S.band = saved.band;
 } catch (e) { /* storage is optional */ }
 const save = () => { try { localStorage.setItem(M.storageKey, JSON.stringify({ ...S, station: S.station.tape ? radio : S.station })); } catch (e) { /* storage is optional */ } };
@@ -591,7 +605,7 @@ function connect(useDirect, tries) {
   };
   a.preload = 'none';
   if (!useDirect) { a.crossOrigin = 'anonymous'; a.node = ctx.createMediaElementSource(a); a.node.connect(G.input); }
-  a.addEventListener('playing', () => { if (!mine()) return; clearTimeout(timer); live = true; quietSince = 0; if (!playedFrom) playedFrom = Date.now(); setStatus(useDirect ? 'direct' : 'playing'); });
+  a.addEventListener('playing', () => { if (!mine()) return; clearTimeout(timer); live = true; quietSince = 0; if (!playedFrom) playedFrom = Date.now(); setStatus(useDirect ? 'direct' : 'playing'); sync.played(S.station); });
   a.addEventListener('waiting', () => { if (!mine() || !live) return; clearTimeout(timer); timer = setTimeout(lost, A.connectMs); });
   a.addEventListener('error', lost);
   a.addEventListener('ended', () => { if (S.station.tape) { if (mine()) stop(); } else lost(); });
@@ -607,9 +621,10 @@ function play() {
 }
 function stop() { token++; drop(); setStatus(on ? 'stopped' : 'standby'); }
 function power() { if (on) { on = false; sleepAt = 0; paintSleep(); stop(); } else play(); }
+let tuned = false; // the user selected a station on this visit
 function tune(st) {
   if (!st) return;
-  endRec(); drop();
+  endRec(); drop(); tuned = true;
   if (st.url !== S.station.url || st.tape) played = 0;
   S.station = st; if (!st.tape) radio = st; save();
   ping(st); play();
@@ -619,6 +634,67 @@ function step(d) {
   const i = here();
   tune(dial[i < 0 ? 0 : (i + d + dial.length) % dial.length]);
 }
+
+// ---------- sync between devices: station memories and played stations ----------
+// Without a Nostr key, the shared store keeps the data in this browser. Without the store, localStorage keeps the memories.
+const sync = (() => {
+  const Y = M.sync, limit = Y.recentLimit;
+  let store = null, mine = []; // mine: the stations played on this device, newest first
+  const bare = ({ id, name, url, country, codec, bitrate }) => JSON.parse(JSON.stringify({ id, name, url, country, codec, bitrate }));
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const mark = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage is optional */ } };
+  let device = read(Y.deviceKey);
+  const newDevice = () => { device = 'device-' + Math.random().toString(36).slice(2, 12); mark(Y.deviceKey, device); };
+  if (!device) newDevice();
+  const put = (name, value) => { if (store) store.put(name, value).catch(e => console.warn(e)); };
+  const good = list => (Array.isArray(list) ? list : []).filter(s => isStation(s) && Number.isFinite(s.at));
+  // Joins the lists of all devices. A station appears one time, at its newest play.
+  const recent = () => {
+    const all = [...mine, ...(store ? store.list('played').flatMap(r => r.id === device ? [] : good(r.stations)) : [])].sort((a, b) => b.at - a.at), seen = new Set();
+    return all.filter(s => !seen.has(s.url) && seen.add(s.url)).slice(0, limit);
+  };
+  const memory = i => put('memory', { id: Y.memoryId + (i + 1), station: bare(S.presets[i]) });
+  function played(st) {
+    if (st.tape) return;
+    const at = Date.now();
+    if (mine[0]?.url === st.url && at - mine[0].at < Y.replayMinutes * 60000) return;
+    mine = [{ ...bare(st), at }, ...mine.filter(s => s.url !== st.url)].slice(0, limit);
+    put('played', { id: device, stations: mine });
+  }
+  function apply(reason) {
+    S.presets = M.defaults.presets.map((d, i) => { const r = store.get('memory', Y.memoryId + (i + 1)); return isStation(r?.station) ? r.station : M.stations[d]; });
+    mine = good(store.get('played', device)?.stations);
+    const last = recent()[0];
+    // Never change the station while you listen, or after you selected one.
+    if (last && !on && !tuned && last.url !== S.station.url) { S.station = radio = bare(last); if (reason === 'remote') flash('lastPlayed'); }
+    save(); if (S.band === 'recent' && !live) band(S.band); paint();
+  }
+  async function start() {
+    if (!window.NostrPrototypes) return;
+    const early = mine, before = [...S.presets];
+    try { store = await window.NostrPrototypes.openStore(M.storage); } catch (e) { console.warn(e); return; }
+    // Memories from before this feature move into the store one time.
+    if (hadPresets && !read(Y.movedKey)) before.forEach((p, i) => { if (p.url !== M.stations[M.defaults.presets[i]].url && !store.get('memory', Y.memoryId + (i + 1))) moves.add(i); });
+    // Keep what the user did while the store opened.
+    S.presets.forEach((p, i) => { if (p !== before[i]) moves.add(i); });
+    const now = [...S.presets], fresh = mine;
+    for (const i of moves) await store.put('memory', { id: Y.memoryId + (i + 1), station: bare(now[i]) });
+    mark(Y.movedKey, 1);
+    if (fresh !== early) { const old = good(store.get('played', device)?.stations); await store.put('played', { id: device, stations: [...fresh, ...old.filter(s => !fresh.some(f => f.url === s.url))].slice(0, limit) }); }
+    store.subscribe(c => {
+      // After a sign-out, use a new record. The next sign-in then adds to the account history and does not replace it.
+      if (c.reason === 'owner' && store.owner === window.NostrPrototypes.config.anonOwner) newDevice();
+      if (c.reason !== 'local') apply(c.reason);
+    });
+    apply('start');
+    const badge = document.querySelector('nostr-account'); // shell.js puts it in the top bar
+    if (badge) badge.store = store;
+    document.documentElement.dataset.sync = 'ready';
+  }
+  const moves = new Set();
+  addEventListener('DOMContentLoaded', start); // the shared scripts are deferred, so they are ready then
+  return { played, memory, recent };
+})();
 
 // ---------- tape recorder ----------
 const R = M.recorder;
@@ -701,6 +777,7 @@ function band(id) {
   S.band = b.id; save(); paintBands();
   if (b.id === M.bands[0].id) { bandReq++; dial = M.stations; flash(''); paintList(); paint(); }
   else if (b.tapes) { bandReq++; dial = tapes; flash(dial.length ? '' : 'noTapes'); paintList(); paint(); }
+  else if (b.recent) { bandReq++; dial = sync.recent(); flash(dial.length ? '' : 'noRecent'); paintList(); paint(); }
   else load(b.tag ? { tag: b.tag } : {});
 }
 
@@ -752,7 +829,7 @@ const paintBands = () => [...$('bands').children].forEach((b, i) => b.setAttribu
 function preset(i) {
   if (!S.presets[i]) return;
   if (storing && S.station.tape) { storing = false; flash('tapePreset'); paint(); }
-  else if (storing) { S.presets[i] = S.station; storing = false; save(); flash('stored'); paint(); }
+  else if (storing) { S.presets[i] = S.station; storing = false; save(); sync.memory(i); flash('stored'); paint(); }
   else tune(S.presets[i]);
 }
 $('presets').append(...S.presets.map((p, i) => key(i + 1, () => preset(i))));

@@ -395,6 +395,17 @@ Read them before writing the first line, not after debugging.
   Draw icons as SVG paths.
 - Playwright Chromium plays an endless local WAV stream, so stream tests need no internet.
 
+### Nostr sync in a page with its own settings (2026-12: `netwave-80`)
+
+- Use one record for each thing that a user changes alone, such as one memory key.
+  One record for all six keys loses a change when two devices write at the same time.
+- For a history, keep one record for each device and join them when you read.
+  The devices then never overwrite each other, and the relay keeps no trail of delete markers.
+- Do not apply remote data to something in use.
+  A synced "last station" must not change the station while the user listens.
+- The store opens asynchronously.
+  Keep what the user did before it opened, and write it after.
+
 ### 3D view with three.js (2026-12: `netwave-80`)
 
 - Make the 3D view a second face of the 2D controls: a 3D part clicks or turns the 2D control and reads its state.
