@@ -155,7 +155,8 @@
         "sources": [
           { "id": "builtin", "label": "Built-in data" },
           { "id": "file", "label": "Your file" },
-          { "id": "typed", "label": "What you enter" }
+          { "id": "typed", "label": "What you enter" },
+          { "id": "online", "label": "Live internet" }
         ],
         "needs": [
           { "id": "microphone", "label": "Microphone" },
@@ -252,6 +253,14 @@
             "saves": "Nothing, unless you save the finished JPEG. The photo stays in the browser.",
             "data": "A picture from your camera or a file you choose. The page downloads a face model, and your photo is not uploaded.",
             "keywords": "passport photo gov.uk id camera crop"
+          },
+          {
+            "id": "netwave-80", "title": "Netwave 80", "url": "netwave-80.html", "group": "browser",
+            "summary": "Internet radio in a 1980s Hi-Fi rack, with an equalizer, level meters and a tape recorder.",
+            "sources": ["builtin", "online"], "needs": [],
+            "saves": "Station memories, sound settings and recorded tapes.",
+            "data": "15 built-in stations, plus search in the radio-browser.info directory.",
+            "keywords": "radio music stream station hifi stereo cassette record sdr"
           },
           {
             "id": "noise-nudge", "title": "Noise Nudge", "url": "noise-nudge.html", "group": "none",

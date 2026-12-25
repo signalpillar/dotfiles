@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netwave 80</title>
+<link rel="stylesheet" href="prototype-base.css">
+<script type="application/json" id="manifest">
+{
+  "theme": {
+    "canvas": "#F3EFE8", "paper": "#FBF9F5", "ink": "#121212", "muted": "#57524A", "rule": "#CFC8BC", "accent": "#5B2EFF",
+    "metal": "#cbcac5", "metalHi": "#e6e5e1", "metalLo": "#a9a8a3", "inlay": "#48494c", "inlayLo": "#37383b", "print": "#eceae4",
+    "glass": "#070a08", "green": "#46ff6a", "amber": "#ffb52e", "red": "#ff4a3a", "ledOff": "#1d2a20"
+  },
+  "text": {
+    "brand": "NETWAVE", "title": "Netwave 80",
+    "intro": "An internet radio in a 1980s Hi-Fi rack. Press POWER on the tuner to start.",
+    "keys": "Keys: Space = play or stop, Left and Right = tune, Up and Down = volume, 1 to 6 = station memory, R = record. Double-click a knob or a fader to reset it.",
+    "credit": "Station search uses the community directory", "creditLink": "radio-browser.info",
+    "timerName": "Audio digital timer NT-54", "tunerName": "Internet synthesized tuner NX-95", "eqName": "Graphic equalizer NG-95",
+    "ampName": "Stereo amplifier NA-95", "deckName": "Station deck NC-104",
+    "sleep": "Sleep timer", "sleepLed": "Sleep", "onAir": "On air", "power": "Power", "tuned": "Tuned", "direct": "Direct", "memoryLed": "Memory",
+    "channel": "CH", "function": "Band", "stationCall": "Station call", "memory": "Memory", "tuning": "Tuning", "down": "Down", "up": "Up",
+    "left": "Left channel", "right": "Right channel", "eq": "Equalizer", "link": "L+R link", "flat": "Flat", "hz": "Frequency (Hz)",
+    "bass": "Bass", "treble": "Treble", "balance": "Balance", "volume": "Volume", "loudness": "Loudness", "mute": "Mute", "static": "Tuning noise",
+    "output": "Output level", "l": "L", "r": "R", "counter": "Play time", "play": "Play", "stop": "Stop", "rec": "Rec", "save": "Save", "erase": "Erase", "eraseSure": "Sure?", "tape": "TAPE", "recEnd": "End rec", "toastStored": "Tape recorded: {name}, {time}. It is in the Tapes band.", "toastMemory": "The browser did not store this tape. Press Save before you close the page.", "toastError": "The recording failed. This browser gave no audio data.",
+    "search": "Search", "searchHint": "Station name", "country": "All countries", "find": "Find", "list": "Stations on this band", "off": "Off", "min": "min"
+  },
+  "status": {
+    "standby": "STANDBY", "connecting": "TUNING", "playing": "ON AIR", "stopped": "STOPPED", "retry": "SIGNAL LOST - RETRY",
+    "failed": "NO SIGNAL - TRY THE NEXT STATION", "loading": "SCANNING THE BAND", "empty": "NO STATIONS FOUND",
+    "offline": "DIRECTORY NOT AVAILABLE", "store": "PRESS 1 TO 6 TO STORE", "stored": "STORED IN MEMORY", "blocked": "PRESS PLAY",
+    "recording": "RECORDING", "recorded": "TAPE STORED - SEE THE TAPES BAND", "recMemory": "TAPE NOT STORED ON DISK - SAVE IT NOW", "recError": "RECORDING FAILED",
+    "recNeedsRadio": "START A STATION, THEN PRESS REC", "recDirect": "THIS STATION BLOCKS RECORDING", "noTapes": "NO TAPES - PRESS REC ON A STATION", "tapePlaying": "TAPE PLAYING", "tapePreset": "A TAPE CANNOT GO IN STATION MEMORY",
+    "direct": "ON AIR - THIS STATION BLOCKS EQ AND METERS"
+  },
+  "links": { "directory": "https://www.radio-browser.info/" },
+  "storageKey": "netwave80.v1",
+  "defaults": { "volume": 5, "bass": 0, "treble": 0, "balance": 0, "loudness": false, "static": true, "eqOn": true, "link": true, "band": "house", "index": 0, "presets": [0, 4, 5, 8, 9, 12] },
+  "knobs": {
+    "volume": { "min": 0, "max": 10, "step": 0.2, "sweep": 270 },
+    "bass": { "min": -10, "max": 10, "step": 1, "sweep": 270 },
+    "treble": { "min": -10, "max": 10, "step": 1, "sweep": 270 },
+    "balance": { "min": -10, "max": 10, "step": 1, "sweep": 270 }
+  },
+  "dragPixels": 180,
+  "eq": { "bands": [60, 150, 400, 1000, 2400, 6000, 15000], "names": ["60", "150", "400", "1k", "2.4k", "6k", "15k"], "min": -10, "max": 10, "step": 1, "q": 1.1, "scale": [10, 5, 0, -5, -10] },
+  "audio": {
+    "bassHz": 100, "trebleHz": 10000, "loudness": { "lowHz": 90, "lowDb": 7, "highHz": 9000, "highDb": 4 },
+    "limiter": { "threshold": -2, "knee": 0, "ratio": 20, "attack": 0.003, "release": 0.2 },
+    "smooth": 0.03, "volumePower": 2, "noiseLevel": 0.05, "noiseSeconds": 2, "noiseHz": 3200, "fftSize": 1024,
+    "connectMs": 12000, "silenceMs": 8000, "silencePeak": 0.00001, "retryMs": 2000, "retries": 2
+  },
+  "meter": { "levels": [0, -3, -6, -10, -15, -20, -28, -38], "colors": ["red", "amber", "amber", "green", "green", "green", "green", "green"], "releaseDbPerFrame": 0.9 },
+  "recorder": { "types": ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"], "extensions": { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg" },
+    "bitsPerSecond": 160000, "chunkMs": 1000, "maxMinutes": 180, "diskMs": 4000, "toastMs": 8000, "database": "netwave80", "store": "tapes" },
+  "finish": {
+    "seed": 7,
+    "brush": { "width": 700, "height": 260, "streaks": 5200, "minLength": 60, "maxLength": 620, "alpha": 0.075 },
+    "speckle": { "size": 160, "alpha": 0.16 },
+    "dust": { "width": 520, "height": 260, "specks": 90, "scratches": 7, "alpha": 0.2 },
+    "wood": { "width": 260, "height": 900, "lines": 420, "wobble": 9, "base": "#4d2c18", "dark": "#1d0d05", "light": "#a1683c", "alpha": 0.2 },
+    "screws": 4, "ticks": 11, "lamp": { "x": 38, "follow": 0.3 }, "glowFloorDb": -40
+  },
+  "sleepMinutes": [15, 30, 60, 90],
+  "messageMs": 4000,
+  "marquee": { "chars": 30, "stepMs": 260, "gap": "   ***   " },
+  "directory": {
+    "servers": ["https://de1.api.radio-browser.info", "https://fi1.api.radio-browser.info"],
+    "limit": 60, "timeoutMs": 9000, "codecs": ["MP3", "AAC", "AAC+", "OGG"],
+    "query": { "hidebroken": "true", "is_https": "true", "order": "clickcount", "reverse": "true" }
+  },
+  "bands": [
+    { "id": "house", "label": "House" }, { "id": "top", "label": "Top" }, { "id": "jazz", "label": "Jazz", "tag": "jazz" },
+    { "id": "classical", "label": "Classic", "tag": "classical" }, { "id": "80s", "label": "80s", "tag": "80s" },
+    { "id": "ambient", "label": "Ambient", "tag": "ambient" }, { "id": "electronic", "label": "Electro", "tag": "electronic" }, { "id": "news", "label": "News", "tag": "news" }, { "id": "tapes", "label": "Tapes", "tapes": true }
+  ],
+  "stations": [
+    { "name": "Radio Paradise - Main Mix", "url": "https://stream.radioparadise.com/mp3-192", "country": "US", "codec": "MP3", "bitrate": 192 },
+    { "name": "Radio Paradise - Mellow Mix", "url": "https://stream.radioparadise.com/mellow-192", "country": "US", "codec": "MP3", "bitrate": 192 },
+    { "name": "Radio Paradise - Rock Mix", "url": "https://stream.radioparadise.com/rock-192", "country": "US", "codec": "MP3", "bitrate": 192 },
+    { "name": "Radio Paradise - Global Mix", "url": "https://stream.radioparadise.com/global-192", "country": "US", "codec": "MP3", "bitrate": 192 },
+    { "name": "FIP", "url": "https://icecast.radiofrance.fr/fip-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128 },
+    { "name": "FIP Jazz", "url": "https://icecast.radiofrance.fr/fipjazz-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128 },
+    { "name": "FIP Electro", "url": "https://icecast.radiofrance.fr/fipelectro-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128 },
+    { "name": "France Musique", "url": "https://icecast.radiofrance.fr/francemusique-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128 },
+    { "name": "KEXP 90.3 Seattle", "url": "https://kexp.streamguys1.com/kexp160.aac", "country": "US", "codec": "AAC", "bitrate": 160 },
+    { "name": "BBC World Service", "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service", "country": "GB", "codec": "MP3", "bitrate": 56 },
+    { "name": "NTS Radio 1", "url": "https://stream-relay-geo.ntslive.net/stream", "country": "GB", "codec": "MP3" },
+    { "name": "Heart 80s", "url": "https://media-ssl.musicradio.com/Heart80sMP3", "country": "GB", "codec": "MP3", "bitrate": 128 },
+    { "name": "Radio Swiss Jazz", "url": "https://stream.srg-ssr.ch/srgssr/rsj/mp3/128", "country": "CH", "codec": "MP3", "bitrate": 128 },
+    { "name": "Radio Swiss Classic", "url": "https://stream.srg-ssr.ch/srgssr/rsc_de/mp3/128", "country": "CH", "codec": "MP3", "bitrate": 128 },
+    { "name": "Deutschlandfunk", "url": "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3", "country": "DE", "codec": "MP3", "bitrate": 128 }
+  ]
+}
+</script>
+<style>
+*{min-width:0}
+body{background:var(--canvas);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:24px 16px 40px}
+h1{font:600 36px/1.05 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 6px}
+p{margin:0;color:var(--muted);max-width:75ch}
+a{color:var(--accent)}
+footer{margin-top:20px;font-size:14px;display:grid;gap:6px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rack{margin-top:20px;display:grid;gap:10px;padding:12px;background:var(--ink);border-radius:6px;box-shadow:0 18px 40px #12121238}
+.unit{display:grid;gap:14px;align-items:stretch;padding:14px 18px;border-radius:2px;
+  background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 3px),linear-gradient(100deg,var(--metal),var(--metalHi) 30%,var(--metal) 60%,var(--metalLo));
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px #0005}
+.inlay{background:radial-gradient(#ffffff0c 1px,transparent 1.2px) 0 0/4px 4px,linear-gradient(var(--inlay),var(--inlayLo));color:var(--print);border:1px solid #1b1c1e;box-shadow:inset 0 2px 5px #0007,0 1px 0 #fff9;padding:12px}
+.name b{display:block;letter-spacing:.06em;font:800 17px/1.1 "Arial Black",Arial,sans-serif}
+.name span,.lab{font-size:13px;line-height:1.2}
+.lab{display:block;text-align:center;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.glass{background:linear-gradient(170deg,#1a211c,var(--glass) 40%);border:2px solid #111;box-shadow:inset 0 0 14px #000,0 1px 0 #ffffff55;color:var(--green);padding:8px 12px}
+.lamp{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.lamp i{width:9px;height:14px;background:var(--ledOff);border:1px solid #000}
+.lamp.on i{background:var(--c,var(--green));box-shadow:0 0 9px var(--c,var(--green))}
+/* push keys: a metal bar under a printed label */
+.key{border:0;background:none;padding:0;min-width:44px;min-height:44px;cursor:pointer;display:grid;gap:5px;justify-items:center;align-content:end;font-size:13px;line-height:1.1}
+.key::after{content:"";width:16px;height:34px;border:1px solid #1a1a1a;border-radius:1px;background:linear-gradient(90deg,var(--metalLo),#fff 45%,var(--metalLo));box-shadow:0 4px 4px #0008}
+.key span{padding:2px 5px;border:1px solid transparent;white-space:nowrap}
+.key[aria-pressed=true]::after,.key:active::after{transform:translateY(3px);box-shadow:0 1px 1px #000a;filter:brightness(.86)}
+.key[aria-pressed=true] span{border-color:var(--green);color:var(--green);box-shadow:0 0 7px #46ff6a66}
+.timer .key[aria-pressed=true] span{background:var(--inlayLo)}
+.pad{border:1px solid #18191b;background:linear-gradient(var(--inlay),var(--inlayLo));color:var(--print);cursor:pointer;min-height:48px;min-width:48px;padding:8px 12px;font-size:14px;
+  border-left:9px solid var(--metalHi);box-shadow:0 3px 4px #0006;display:grid;place-items:center;gap:3px}
+.pad:active{transform:translateY(2px);box-shadow:none}
+.pad[aria-pressed=true]{color:var(--green);box-shadow:inset 0 0 0 2px var(--green),0 0 10px #46ff6a55}
+.pad big{font-size:19px;line-height:1}
+.seg{display:block;height:44px;filter:drop-shadow(0 0 4px #46ff6a88)}
+.seg .x{fill:#46ff6a10}.seg .o{fill:var(--green)}
+.dot{font:15px/1.35 ui-monospace,Consolas,Menlo,monospace;white-space:pre;overflow:hidden}
+.dot.amber{color:var(--amber);font-size:13px}
+.timer{grid-template-columns:190px 1fr auto;align-items:center}
+.timer .glass{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 18px}
+.tuner{grid-template-columns:120px minmax(0,1fr) 150px}
+.tuner .top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.lamps{display:grid;gap:7px}
+.tuner .glass{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.tuner .keys{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff44}
+.group>.row{gap:4px}.group>.lab{margin-bottom:4px;text-align:left}
+.updown{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.powerpad{align-content:space-between;height:100%;width:100%}
+.eq .inlay{display:grid;grid-template-columns:172px 1fr 1fr 92px;gap:16px}
+.eq .side{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.bank{display:grid;gap:4px}
+.faders{display:grid;grid-template-columns:repeat(7,1fr);height:186px}
+.fader{display:grid;grid-template-rows:auto 1fr;gap:6px;justify-items:center;font-size:13px}
+.slot{position:relative;width:100%;height:100%;cursor:grab;touch-action:none;
+  background:linear-gradient(#0a0a0a,#0a0a0a) 50%/12px 100% no-repeat,repeating-linear-gradient(var(--print) 0 1px,transparent 1px 10%) 50% 0/70% calc(100% + 1px) no-repeat}
+.slot i{position:absolute;left:50%;width:26px;height:18px;margin:-9px 0 0 -13px;border-radius:2px;border:1px solid #111;background:linear-gradient(#f5f5f2,#aaa 42%,var(--on,#555) 42% 58%,#999 58%,#ddd);box-shadow:0 3px 4px #000a}
+.eq.live .slot{--on:var(--green)}
+.amp{grid-template-columns:minmax(0,1fr) auto 210px}
+.amp .inlay{display:grid;gap:14px}
+.knobs{display:flex;flex-wrap:wrap;justify-content:space-around;gap:12px;border-top:1px solid #ffffff44;padding-top:12px}
+.knob{position:relative;width:76px;height:76px;border-radius:50%;cursor:grab;touch-action:none;margin:6px auto;
+  background:repeating-conic-gradient(#0003 0 2deg,transparent 2deg 5deg),radial-gradient(circle at 40% 35%,#8c8c8c,#4c4c4c);box-shadow:0 6px 9px #000a}
+.knob i{position:absolute;inset:14%;border-radius:50%;background:conic-gradient(#ddd,#fff,#aaa,#eee,#bbb,#fff,#a5a5a5,#ddd);transform:rotate(var(--a))}
+.knob i::after{content:"";position:absolute;left:calc(50% - 1.5px);top:5%;width:3px;height:32%;background:#222}
+.knob.big{width:148px;height:148px}
+.vol{display:grid;place-content:center;text-align:center}
+.meter{display:grid;grid-template-columns:auto auto auto;gap:5px 9px;align-items:center;justify-items:center;background:var(--glass);color:var(--print);padding:10px 14px;border:2px solid #111;font-size:13px;align-content:center}
+.meter i{width:15px;height:13px;background:var(--c);opacity:.16}
+.meter i.on{opacity:1;box-shadow:0 0 9px var(--c)}
+.meter .cap{grid-column:1/-1}
+.deck{grid-template-columns:minmax(0,1fr) 116px minmax(0,1.15fr)}
+.tape{background:var(--glass);border:3px solid #1b1c1e;padding:14px;color:var(--print);display:grid;gap:12px;align-content:space-between}
+.cass{background:linear-gradient(#34353a,#202125);border-radius:7px;padding:10px 12px 0;border:1px solid #55565b}
+.cass .label{background:var(--paper);color:var(--ink);padding:7px 10px 8px;border-radius:3px;border-bottom:7px solid var(--red);font:italic 16px/1.25 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;min-height:58px;overflow:hidden;overflow-wrap:anywhere}
+.reels{display:flex;justify-content:space-between;align-items:center;width:62%;margin:10px auto;padding:5px 12px;background:#0b0b0c;border-radius:30px;border:1px solid #4a4a4e}
+.reel{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#0b0b0c 22%,transparent 23%),repeating-conic-gradient(#0b0b0c 0 14deg,#e9e7e0 14deg 60deg);border:4px solid #e9e7e0}
+.running .reel{animation:spin 2.6s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.cass .foot{height:15px;width:60%;margin:auto;background:#2b2c30;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
+.trans{display:grid;gap:8px;align-content:start}
+.trans .glass{text-align:center;padding:6px}
+.lib{display:grid;gap:10px;grid-template-rows:auto auto minmax(0,1fr)}
+form{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+form input,form select{width:100%;height:44px;background:var(--glass);color:var(--green);border:1px solid #000;padding:0 10px;font-size:16px}
+form ::placeholder{color:var(--green);opacity:.7}
+#list{list-style:none;margin:0;padding:0;height:216px;overflow-y:auto;background:var(--glass);border:2px solid #111;scrollbar-color:#666 #111}
+#list li{display:flex;border-bottom:1px solid #ffffff1c}
+#list .tool{width:auto;flex:none;display:block;color:var(--amber);text-align:center}
+#list button{width:100%;min-height:44px;border:0;background:none;color:#c9d4ca;text-align:left;padding:5px 10px;cursor:pointer;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;font-size:14px}
+#list button span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list button:hover{background:#ffffff14}
+#list button:focus-visible{outline-offset:-3px}
+#list [aria-current=true]{color:var(--green);background:#46ff6a1c}
+#rec big{color:var(--red)}#rec[aria-pressed=true]{color:#ffb3ab;box-shadow:inset 0 0 0 2px var(--red),0 0 10px #ff4a3a88}
+.off .seg .o,.off .dot{opacity:.35}
+@media(max-width:900px){
+  .tuner{grid-template-columns:96px minmax(0,1fr)}.updown{grid-column:1/-1}
+  .eq .inlay{grid-template-columns:1fr 1fr}.eq .side{flex-flow:row wrap;grid-column:1/-1;justify-content:space-between;align-items:end}
+  .amp{grid-template-columns:minmax(0,1fr) auto}.vol{grid-column:1/-1}
+  .deck{grid-template-columns:minmax(0,1fr) 110px}.lib{grid-column:1/-1}
+}
+@media(max-width:600px){
+  main{padding:16px 6px}.rack{padding:6px}.unit{padding:10px 8px}
+  .timer,.tuner,.eq .inlay,.deck{grid-template-columns:minmax(0,1fr)}
+  .timer .glass{padding:10px}.tuner .top,.tuner .glass{grid-template-columns:minmax(0,1fr)}.lamps{display:flex;flex-wrap:wrap}
+  .powerpad{height:auto}.trans{grid-template-columns:1fr 1fr}.trans .glass,#rec{grid-column:1/-1}
+  .trans .seg{margin:auto}
+  form{grid-template-columns:1fr 1fr}form button{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.running .reel{animation:none}}
+</style>
+<style>
+/* ---- v2 finish: one lamp above the rack. Light edges face up, shadows fall down. ---- */
+:root{--lx:38%;--glow:0}
+.rack{position:relative;gap:7px;padding:16px 26px 20px;border-radius:5px;background:
+    linear-gradient(90deg,#000b,transparent 3px,transparent 18px,#000c 25px,transparent 26px) left/26px 100% no-repeat,
+    linear-gradient(270deg,#000b,transparent 3px,transparent 18px,#000c 25px,transparent 26px) right/26px 100% no-repeat,
+    linear-gradient(#fff3,transparent 3px,transparent 12px,#000c 16px) top/100% 16px no-repeat,
+    linear-gradient(#000c,transparent 6px) bottom/100% 20px no-repeat,
+    linear-gradient(#050505,#050505) center/calc(100% - 52px) calc(100% - 36px) no-repeat,var(--wood) 0 0/260px 900px;
+  box-shadow:0 2px 0 #0008,0 14px 18px -6px #0009,0 50px 60px -18px #0008}
+/* lamp pool and falloff over the whole rack */
+.rack::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:5;
+  background:radial-gradient(90% 46% at var(--lx) 0,#fff6d938,#fff1c914 45%,transparent 75%),linear-gradient(#0000 45%,#00000026)}
+.unit{position:relative;padding:16px 34px;border-radius:3px;
+  background:linear-gradient(#ffffff4d,transparent 14%,transparent 82%,#0003),
+    radial-gradient(46% 190% at var(--lx) 30%,#ffffffb8,#ffffff26 55%,transparent 80%),
+    var(--brush) 0 0/700px 260px,linear-gradient(90deg,#aaa9a2,#cfcec7 25%,#c8c7c0 70%,#9b9a94);
+  box-shadow:inset 0 1px 0 #fffffff0,inset 1px 0 0 #fff8,inset 0 -1px 0 #0008,inset 0 -4px 5px -3px #0006,0 3px 3px #000,0 7px 9px #000}
+.unit:nth-child(even){background-position:0 0,0 0,-230px 90px,0 0}
+.screw{position:absolute;width:14px;height:14px;border-radius:50%;background:linear-gradient(var(--r),transparent 43%,#161616 43% 57%,transparent 57%),radial-gradient(circle at 42% 26%,#fff,#a9a8a4 42%,#55544f 90%);
+  box-shadow:0 0 0 2px #0004,0 2px 2px 1px #0007,inset 0 -1px 1px #0009}
+.name,.unit>.vol .lab,.timer .lab{text-shadow:0 1px 0 #ffffff80}
+.inlay .name,.tape .name{text-shadow:0 -1px 0 #000}
+.inlay{border:0;border-radius:3px;background:linear-gradient(#0006,transparent 9px),radial-gradient(60% 120% at var(--lx) 0,#ffffff24,transparent 75%),var(--speckle),linear-gradient(#4b4c4f,#303134);
+  box-shadow:inset 0 3px 6px #000c,inset 0 0 0 1px #0009,0 1px 0 #ffffffc4,0 -1px 0 #0005}
+/* glass: thick bezel, dust and a soft window reflection */
+.glass,.meter,.tape{position:relative;border:0;border-radius:4px;background:linear-gradient(#101512,#030504 60%);
+  box-shadow:inset 0 0 0 1px #000,inset 0 5px 12px #000,0 0 0 3px #1b1c1d,0 0 0 4px #000,0 5px 0 0 #ffffff52,0 0 calc(34px*var(--lit,1)) 3px rgb(70 255 106/calc(.2*var(--lit,1)))}
+.off{--lit:0}
+.timer .glass{--lit:.6}
+.glass::after,.meter::after,.tape::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(112deg,transparent 12%,#ffffff24 12.4%,#ffffff0d 31%,transparent 31.4%,transparent 35%,#ffffff14 35.4%,#ffffff08 41%,transparent 41.4%),linear-gradient(#ffffff2e,#ffffff08 22%,transparent 23%),var(--dust) 0 0/520px 260px;
+  box-shadow:inset 0 1px 0 #ffffff40}
+.seg{filter:drop-shadow(0 0 1px #b8ffc6) drop-shadow(0 0 7px #46ff6ab0)}
+.off .tuner .seg,.off .deck .seg{filter:none}
+.seg .o{fill:#7dff95}
+.dot{text-shadow:0 0 6px currentColor}
+.lamp i{width:10px;height:15px;border-radius:2px;background:linear-gradient(#fff3,transparent 45%),#142018;border:0;box-shadow:0 0 0 1px #000,0 1px 0 1px #fff3,inset 0 -2px 3px #000}
+.lamp.on i{background:radial-gradient(#fff 5%,var(--c,var(--green)) 55%);box-shadow:0 0 0 1px #000,0 0 6px var(--c,var(--green)),0 0 22px 4px color-mix(in srgb,var(--c,var(--green)) 55%,transparent)}
+/* keys stand out of a dark slot; a pressed key goes in and loses its shadow */
+.key::after{width:17px;height:36px;border:0;border-radius:2px;background:linear-gradient(#fff,transparent 3px,transparent 82%,#0006),linear-gradient(90deg,#77766f,#f4f4f0 22%,#cfcec8 55%,#807f78);
+  box-shadow:0 0 0 2px #0b0b0b,0 1px 0 3px #ffffff59,0 9px 7px #000c,0 4px 2px #0009;transition:transform .07s,box-shadow .07s,filter .07s}
+.key[aria-pressed=true]::after,.key:active::after{transform:none;filter:brightness(.7);box-shadow:0 0 0 2px #0b0b0b,0 1px 0 3px #ffffff59,inset 0 5px 4px #0009}
+.key[aria-pressed=true] span{border-radius:2px;text-shadow:0 0 6px currentColor;box-shadow:0 0 16px #46ff6a80,inset 0 0 8px #46ff6a30}
+.pad{border:0;border-radius:3px;padding-left:20px;background:linear-gradient(90deg,transparent 9px,#0009 9px 11px,transparent 11px),linear-gradient(90deg,#8b8a84,#fff 4px,#b7b6b0 9px,transparent 9px),linear-gradient(#fff3,transparent 3px),var(--speckle),linear-gradient(#56575b,#2c2d30);
+  box-shadow:0 0 0 2px #0b0b0b,inset 0 -3px 3px #0008,0 7px 7px #000b,0 1px 0 3px #ffffff40;transition:transform .07s,box-shadow .07s}
+.pad:active{transform:translateY(2px);box-shadow:0 0 0 2px #0b0b0b,inset 0 4px 6px #000b}
+.pad[aria-pressed=true]{text-shadow:0 0 8px currentColor;box-shadow:0 0 0 2px #0b0b0b,inset 0 0 18px #46ff6a2e,inset 0 3px 6px #000a,0 0 18px #46ff6a4d}
+#rec[aria-pressed=true]{box-shadow:0 0 0 2px #0b0b0b,inset 0 0 18px #ff4a3a66,0 0 22px #ff4a3a88}
+#rec[aria-pressed=true] big{text-shadow:0 0 10px var(--red)}
+.slot{background:linear-gradient(90deg,transparent calc(50% - 7px),#000 calc(50% - 7px) calc(50% + 6px),#ffffff59 calc(50% + 6px) calc(50% + 7px),transparent calc(50% + 7px)),repeating-linear-gradient(#e8e6df 0 1px,transparent 1px 10%) 50% 0/70% calc(100% + 1px) no-repeat}
+.slot i{width:30px;height:22px;margin:-11px 0 0 -15px;border:0;border-radius:3px;
+  background:linear-gradient(#fff,#d5d4ce 14%,#a3a29c 38%,#3a3a38 41%,var(--on,#4a4a48) 44% 56%,#2b2b2a 59%,#c9c8c2 62%,#8f8e88 88%,#55544f);box-shadow:0 0 0 1px #000,0 11px 8px #000c,0 5px 3px #0009}
+.eq.live .slot i{box-shadow:0 0 0 1px #000,0 11px 8px #000c,0 5px 3px #0009,0 0 12px #46ff6a4d}
+/* knob: the skirt and cap keep the lamp reflection; only the pointer turns */
+.dial{position:relative;width:104px;height:104px;display:grid;place-items:center;margin:0 auto}
+.dial.big{width:188px;height:188px}
+.dial .knob{margin:0}
+.dial>u{position:absolute;inset:0;transform:rotate(var(--t))}
+.dial>u::before{content:"";position:absolute;left:calc(50% - 1px);top:2px;width:2px;height:8px;background:currentColor}
+.knob{background:radial-gradient(circle,transparent 62%,#0009 70%),linear-gradient(#ffffff80,transparent 40%,#0009),repeating-conic-gradient(#2a2a2a 0 2deg,#8f8e89 2deg 4deg);
+  box-shadow:0 0 0 1px #000,0 3px 2px #0009,0 14px 13px #000b,0 26px 26px #0007}
+.knob::before{content:"";position:absolute;inset:13%;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 60%,#0004 70%),repeating-radial-gradient(circle,#0000000f 0 1px,#ffffff0f 1px 2px),conic-gradient(from -14deg,#fff,#d4d3ce 18deg,#8d8c87 62deg,#77766f 95deg,#a8a7a1 135deg,#e6e5e0 180deg,#a3a29c 222deg,#74736d 265deg,#8f8e88 300deg,#dad9d4 340deg,#fff);
+  box-shadow:inset 0 2px 1px #fff,inset 0 -2px 2px #0008,0 3px 4px #000b}
+.knob i{background:none}
+.knob i::after{left:calc(50% - 2px);width:4px;height:30%;border-radius:2px;background:#151515;box-shadow:0 0 0 .5px #0006,1px 1px 0 #fffc}
+.meter i{width:17px;height:14px;border-radius:2px;opacity:1;background:linear-gradient(#fff3,transparent 50%),color-mix(in srgb,var(--c) 17%,#050505);box-shadow:inset 0 -2px 3px #000}
+.meter i.on{background:radial-gradient(#fff,var(--c) 62%);box-shadow:0 0 7px var(--c),0 0 20px color-mix(in srgb,var(--c) 60%,transparent)}
+.amp .meter{box-shadow:inset 0 0 0 1px #000,inset 0 5px 12px #000,0 0 0 3px #1b1c1d,0 0 0 4px #000,0 5px 0 0 #ffffff52,0 0 46px 6px rgb(70 255 106/calc(.5*var(--glow)))}
+#rec[aria-pressed=true] big{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.25}}
+/* cassette behind a glass door */
+.tape{padding:16px;gap:16px}
+.cass{padding:14px 18px 0;border:0;border-radius:9px 9px 5px 5px;background:radial-gradient(circle at 12px 12px,#777,#111 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,#777,#111 4px,transparent 5px),var(--speckle),linear-gradient(#4a4b50,#232428 30%,#17181b);
+  box-shadow:inset 0 1px 0 #fff6,inset 0 -3px 5px #000,0 14px 16px #000,0 0 0 1px #000}
+.cass .label{border-radius:2px;background:linear-gradient(#0000 60%,#0002),repeating-linear-gradient(#0000 0 21px,#3a5a9a40 21px 22px),#f4eedd;box-shadow:0 1px 2px #000;color:#1d2a55}
+.reels{position:relative;margin:16px auto;padding:7px 14px;border:0;background:radial-gradient(circle at 16% 50%,#3b2113 0 58px,transparent 59px),radial-gradient(circle at 84% 50%,#3b2113 0 34px,transparent 35px),#0a0a0b;box-shadow:inset 0 3px 7px #000,0 1px 0 #fff3}
+.reel{border-color:#ddd9cd;box-shadow:0 3px 4px #000c,inset 0 1px 2px #0009}
+.cass .foot{height:24px;background:linear-gradient(#45464a,#1c1d20)}
+#list{border:0;border-radius:3px;background:linear-gradient(#0d120f,#050706);box-shadow:inset 0 4px 9px #000,0 0 0 3px #1b1c1d,0 4px 0 #ffffff33}
+form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0 #ffffff4d}
+#list [aria-current=true]{text-shadow:0 0 7px #46ff6a99}
+@media(max-width:900px){.unit{padding:16px 30px}}
+@media(max-width:600px){.rack{padding:10px 5px;background:#070707}.unit{padding:12px 10px}.screw{display:none}.dial{width:92px;height:92px}.dial.big{width:180px;height:180px}.dial>.knob:not(.big){width:66px;height:66px}}
+@media(prefers-reduced-motion:reduce){.key::after,.pad{transition:none}#rec[aria-pressed=true] big{animation:none}}
+</style>
+<!-- Shared top bar: link to all prototypes, about & terms. -->
+<script src="shell.js" defer></script>
+</head>
+<body>
+<main>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+  <div class="rack off" id="rack">
+    <section class="unit timer">
+      <div class="name"><b data-t="brand"></b><span data-t="timerName"></span></div>
+      <div class="glass"><div class="lamps"><span class="lamp" id="lAir"><i></i><span data-t="onAir"></span></span><span class="lamp" id="lSleep"><i></i><span data-t="sleepLed"></span></span></div><div id="clock"></div></div>
+      <div class="group"><span class="lab" data-t="sleep"></span><div class="row" id="sleep"></div></div>
+    </section>
+    <section class="unit tuner">
+      <button class="pad powerpad" id="power" aria-pressed="false"><span data-t="power"></span><big>&#x23FB;</big></button>
+      <div class="inlay">
+        <div class="top">
+          <div class="lamps"><span class="lamp" id="lTuned"><i></i><span data-t="tuned"></span></span><span class="lamp" id="lDirect"><i></i><span data-t="direct"></span></span><span class="lamp" id="lMem"><i></i><span data-t="memoryLed"></span></span></div>
+          <div class="glass"><div id="channel"></div><div><div class="dot" id="dispName"></div><div class="dot" id="dispInfo"></div><div class="dot amber" id="dispStatus" role="status"></div></div></div>
+        </div>
+        <div class="keys">
+          <div class="group"><span class="lab" data-t="function"></span><div class="row" id="bands"></div></div>
+          <div class="group"><span class="lab" data-t="stationCall"></span><div class="row" id="presets"></div></div>
+          <div class="name" style="align-self:end"><b data-t="brand"></b><span data-t="tunerName"></span></div>
+        </div>
+      </div>
+      <div class="updown"><button class="pad" id="down"><span data-t="down"></span><big>&#x2039;</big></button><button class="pad" id="up"><span data-t="up"></span><big>&#x203A;</big></button></div>
+    </section>
+    <section class="unit eq" id="eqUnit">
+      <div class="inlay">
+        <div class="side"><div class="name"><b data-t="brand"></b><span data-t="eqName"></span></div><button class="pad" id="flat"><span data-t="flat"></span></button></div>
+        <div class="bank"><span class="lab" data-t="left"></span><div class="faders" id="fL"></div><span class="lab" data-t="hz"></span></div>
+        <div class="bank"><span class="lab" data-t="right"></span><div class="faders" id="fR"></div><span class="lab" data-t="hz"></span></div>
+        <div class="side"><button class="key" id="eqOn"><span data-t="eq"></span></button><button class="key" id="link"><span data-t="link"></span></button></div>
+      </div>
+    </section>
+    <section class="unit amp">
+      <div class="inlay">
+        <div class="row" style="justify-content:space-between"><div class="name"><b data-t="brand"></b><span data-t="ampName"></span></div>
+          <div class="row"><button class="key" id="loudness"><span data-t="loudness"></span></button><button class="key" id="static"><span data-t="static"></span></button><button class="key" id="mute"><span data-t="mute"></span></button></div></div>
+        <div class="knobs"><div><span class="lab" data-t="bass"></span><div class="knob" data-k="bass"><i></i></div></div><div><span class="lab" data-t="treble"></span><div class="knob" data-k="treble"><i></i></div></div><div><span class="lab" data-t="balance"></span><div class="knob" data-k="balance"><i></i></div></div></div>
+      </div>
+      <div class="meter" id="meter"></div>
+      <div class="vol"><span class="lab" data-t="volume"></span><div class="knob big" data-k="volume"><i></i></div></div>
+    </section>
+    <section class="unit deck">
+      <div class="tape" id="tape">
+        <div class="name"><b data-t="brand"></b><span data-t="deckName"></span></div>
+        <div class="cass"><div class="label" id="label"></div><div class="reels"><div class="reel"></div><div class="reel"></div></div><div class="foot"></div></div>
+      </div>
+      <div class="trans"><div class="glass"><span class="lab" data-t="counter"></span><div id="counter"></div></div>
+        <button class="pad" id="play" aria-pressed="false"><big>&#x25B6;&#xFE0E;</big><span data-t="play"></span></button><button class="pad" id="stop"><big>&#x25A0;</big><span data-t="stop"></span></button><button class="pad" id="rec" aria-pressed="false"><big>&#x25CF;</big><span data-t="rec"></span></button></div>
+      <div class="inlay lib">
+        <form id="search"><input id="q" type="search"><select id="cc"></select><button class="pad" data-t="find"></button></form>
+        <span class="lab" style="text-align:left" data-t="list"></span>
+        <ul id="list"></ul>
+      </div>
+    </section>
+  </div>
+  <footer><p data-t="keys"></p><p><span data-t="credit"></span> <a id="credit" rel="noopener" target="_blank" data-t="creditLink"></a></p></footer>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+let M;
+try { M = JSON.parse($('manifest').textContent); }
+catch (e) { document.body.textContent = 'The page manifest is not valid JSON: ' + e.message; throw e; }
+
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+// ---------- manifest to page ----------
+for (const [k, v] of Object.entries(M.theme)) document.documentElement.style.setProperty('--' + k, v);
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = M.text[e.dataset.t]; });
+document.title = M.text.title;
+$('credit').href = M.links.directory;
+$('q').placeholder = M.text.searchHint; $('q').ariaLabel = M.text.searchHint; $('cc').ariaLabel = M.text.country;
+$('lAir').style.setProperty('--c', M.theme.red); $('lDirect').style.setProperty('--c', M.theme.amber);
+$('sleep').ariaLabel = M.text.sleep;
+
+// ---------- surface finish: textures drawn once at startup ----------
+{
+  const F = M.finish, root = document.documentElement.style;
+  let seed = F.seed; // seeded, so the same scratches appear on every visit
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const texture = (name, w, h, draw) => { const c = mk('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); root.setProperty('--' + name, `url(${c.toDataURL()})`); };
+  const B = F.brush;
+  texture('brush', B.width, B.height, (g, w, h) => {
+    for (let i = 0; i < B.streaks; i++) {
+      const len = B.minLength + rnd() * (B.maxLength - B.minLength), x = rnd() * w, y = Math.floor(rnd() * h);
+      g.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${rnd() * B.alpha})`;
+      g.fillRect(x, y, len, 1); g.fillRect(x - w, y, len, 1); // the second stroke hides the tile seam
+    }
+  });
+  texture('speckle', F.speckle.size, F.speckle.size, (g, w, h) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${rnd() * rnd() * F.speckle.alpha})`; g.fillRect(x, y, 1, 1); }
+  });
+  const D = F.dust;
+  texture('dust', D.width, D.height, (g, w, h) => {
+    for (let i = 0; i < D.specks; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * D.alpha})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, 0.3 + rnd() * 0.7, 0, 7); g.fill(); }
+    for (let i = 0; i < D.scratches; i++) { const x = rnd() * w, y = rnd() * h; g.strokeStyle = `rgba(255,255,255,${rnd() * D.alpha / 2})`; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() * 50 - 25, y + rnd() * 24); g.stroke(); }
+  });
+  const W = F.wood;
+  texture('wood', W.width, W.height, (g, w, h) => {
+    g.fillStyle = W.base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < W.lines; i++) {
+      const x = rnd() * w, p = rnd() * 7, n = 1 + Math.floor(rnd() * 3);
+      g.globalAlpha = rnd() * W.alpha; g.strokeStyle = rnd() < 0.65 ? W.dark : W.light; g.lineWidth = 0.4 + rnd() * 1.6; g.beginPath();
+      for (let y = 0; y <= h; y += 12) g.lineTo(x + Math.sin(y / h * Math.PI * 2 * n + p) * W.wobble * Math.sin(x / w * Math.PI), y);
+      g.stroke();
+    }
+  });
+  document.querySelectorAll('.unit').forEach(u => {
+    for (let i = 0; i < F.screws; i++) { const e = mk('i', 'screw'); e.style.cssText = `${i < 2 ? 'top' : 'bottom'}:11px;${i % 2 ? 'right' : 'left'}:10px`; e.style.setProperty('--r', rnd() * 180 + 'deg'); u.append(e); }
+  });
+  document.querySelectorAll('.knob').forEach(k => {
+    const d = mk('div', 'dial' + (k.classList.contains('big') ? ' big' : '')), sweep = M.knobs[k.dataset.k].sweep; k.replaceWith(d);
+    for (let i = 0; i < F.ticks; i++) { const u = mk('u'); u.style.setProperty('--t', (i / (F.ticks - 1) - 0.5) * sweep + 'deg'); d.append(u); }
+    d.append(k);
+  });
+  // The lamp moves a little with the pointer, so the metal reacts like metal.
+  root.setProperty('--lx', F.lamp.x + '%');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let wait = false;
+    addEventListener('pointermove', e => { if (wait || e.buttons || e.pointerType !== 'mouse') return; wait = true; requestAnimationFrame(() => { wait = false; root.setProperty('--lx', F.lamp.x + (e.clientX / innerWidth * 100 - F.lamp.x) * F.lamp.follow + '%'); }); }, { passive: true });
+  }
+}
+
+// ---------- state ----------
+const flatEq = () => ({ L: M.eq.bands.map(() => 0), R: M.eq.bands.map(() => 0) });
+const S = { ...M.defaults, eq: flatEq(), presets: M.defaults.presets.map(i => M.stations[i]), station: M.stations[M.defaults.index] };
+// Keep only stored values that the manifest allows.
+const isStation = s => s && typeof s.name === 'string' && /^https?:/i.test(s.url);
+try {
+  const saved = JSON.parse(localStorage.getItem(M.storageKey)) || {};
+  for (const [k, d] of Object.entries(M.defaults)) if (typeof d === 'boolean' && typeof saved[k] === 'boolean') S[k] = saved[k];
+  for (const [k, lim] of Object.entries(M.knobs)) if (Number.isFinite(saved[k])) S[k] = Math.min(lim.max, Math.max(lim.min, saved[k]));
+  for (const c of ['L', 'R']) S.eq[c] = S.eq[c].map((d, i) => { const v = saved.eq?.[c]?.[i]; return Number.isFinite(v) ? Math.min(M.eq.max, Math.max(M.eq.min, v)) : d; });
+  S.presets = S.presets.map((d, i) => isStation(saved.presets?.[i]) ? saved.presets[i] : d);
+  if (isStation(saved.station)) S.station = saved.station;
+  if (M.bands.some(b => b.id === saved.band)) S.band = saved.band;
+} catch (e) { /* storage is optional */ }
+const save = () => { try { localStorage.setItem(M.storageKey, JSON.stringify({ ...S, station: S.station.tape ? radio : S.station })); } catch (e) { /* storage is optional */ } };
+let radio = S.station; // the last radio station; a tape is never saved as the station
+let dial = M.stations, on = false, muted = false, storing = false, status = 'standby', statusUntil = 0, held = '';
+let played = 0, playedFrom = 0, sleepAt = 0, bandReq = 0, tapes = [], rec = null;
+const clamp = (v, r) => Math.min(r.max, Math.max(r.min, v));
+
+// ---------- seven-segment display ----------
+const SEG = ['M3 1h12l-2 3H5z', 'M16 2v14l-3-2V5z', 'M16 18v14l-3-3v-9z', 'M3 33h12l-2-3H5z', 'M2 18v14l3-3v-9z', 'M2 2v14l3-2V5z', 'M4 17l2-1.5h6l2 1.5-2 1.5H6z'];
+const DIG = { 0: '012345', 1: '12', 2: '01346', 3: '01236', 4: '1256', 5: '02356', 6: '023456', 7: '012', 8: '0123456', 9: '012356', '-': '6', ' ': '' };
+const segCache = new Map();
+function seg(el, str) {
+  if (segCache.get(el) === str) return;
+  segCache.set(el, str);
+  let x = 0, out = '';
+  for (const c of str) {
+    if (c === ':') { out += `<g transform="translate(${x})"><path class="o" d="M1 10h3v3H1zM1 22h3v3H1z"/></g>`; x += 7; continue; }
+    out += `<g transform="translate(${x})">${SEG.map((d, i) => `<path class="${(DIG[c] || '').includes(i) ? 'o' : 'x'}" d="${d}"/>`).join('')}</g>`; x += 20;
+  }
+  el.innerHTML = `<svg class="seg" viewBox="0 0 ${x} 34" role="img" aria-label="${str}" style="max-width:100%">${out}</svg>`;
+}
+
+// ---------- audio ----------
+const A = M.audio;
+let ctx, G, el, timer, token = 0, direct = false, quietSince = 0, live = false;
+function buildGraph() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const filter = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; if (q) n.Q.value = q; return n; };
+  const gain = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
+  const meter = () => { const n = ctx.createAnalyser(); n.fftSize = A.fftSize; return n; };
+  const chain = (...n) => { n.reduce((a, b) => { a.connect(b); return b; }); };
+  G = { input: gain(1), tap: meter(), split: ctx.createChannelSplitter(2), merge: ctx.createChannelMerger(2), L: [], R: [], bal: {}, volume: gain(0), noise: gain(0), mL: meter(), mR: meter() };
+  G.input.channelCount = 2; G.input.channelCountMode = 'explicit';
+  G.input.connect(G.tap); G.input.connect(G.split);
+  ['L', 'R'].forEach((c, i) => {
+    G[c] = M.eq.bands.map(f => filter('peaking', f, M.eq.q));
+    G.bal[c] = gain(1);
+    G.split.connect(G[c][0], i); chain(...G[c], G.bal[c]); G.bal[c].connect(G.merge, 0, i);
+  });
+  G.bass = filter('lowshelf', A.bassHz); G.treble = filter('highshelf', A.trebleHz);
+  G.loLow = filter('lowshelf', A.loudness.lowHz); G.loHigh = filter('highshelf', A.loudness.highHz);
+  G.rec = ctx.createMediaStreamDestination(); G.input.connect(G.rec); // the tape gets the broadcast before EQ and volume
+  const lim = ctx.createDynamicsCompressor();
+  for (const [k, v] of Object.entries(A.limiter)) lim[k].value = v;
+  chain(G.merge, G.bass, G.treble, G.loLow, G.loHigh, G.volume, lim, ctx.destination);
+  const out = ctx.createChannelSplitter(2);
+  lim.connect(out); out.connect(G.mL, 0); out.connect(G.mR, 1);
+  const buf = ctx.createBuffer(1, ctx.sampleRate * A.noiseSeconds, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  chain(src, filter('bandpass', A.noiseHz), G.noise, G.volume); src.start();
+}
+const level = () => muted || !on ? 0 : Math.pow(S.volume / M.knobs.volume.max, A.volumePower);
+function applyAudio() {
+  if (el && direct) el.volume = level();
+  if (!ctx) return;
+  const set = (p, v) => p.setTargetAtTime(v, ctx.currentTime, A.smooth);
+  for (const c of ['L', 'R']) G[c].forEach((f, i) => set(f.gain, S.eqOn ? S.eq[c][i] : 0));
+  set(G.bass.gain, S.bass); set(G.treble.gain, S.treble);
+  set(G.loLow.gain, S.loudness ? A.loudness.lowDb : 0); set(G.loHigh.gain, S.loudness ? A.loudness.highDb : 0);
+  const b = S.balance / M.knobs.balance.max;
+  set(G.bal.L.gain, Math.min(1, 1 - b)); set(G.bal.R.gain, Math.min(1, 1 + b));
+  set(G.volume.gain, level());
+  set(G.noise.gain, on && S.static && ['connecting', 'retry', 'failed'].includes(status) ? A.noiseLevel : 0);
+}
+function drop() {
+  clearTimeout(timer);
+  if (playedFrom) { played += Date.now() - playedFrom; playedFrom = 0; }
+  live = false; direct = false;
+  if (!el) return;
+  const old = el; el = null;
+  old.pause(); old.removeAttribute('src'); old.load();
+  if (old.node) old.node.disconnect();
+}
+function setStatus(s) { status = s; if (rec && !['playing', 'connecting', 'retry'].includes(s)) endRec(); applyAudio(); paint(); }
+// Try the processed path first. If the station refuses cross-origin audio, play it without processing.
+function connect(useDirect, tries) {
+  drop();
+  const t = ++token, a = new Audio(); el = a; direct = useDirect;
+  let settled = false;
+  const mine = () => t === token;
+  const lost = () => {
+    if (!mine() || settled) return; settled = true;
+    if (!live && !useDirect) return connect(true, tries);
+    if (live && tries < A.retries) { drop(); setStatus('retry'); timer = setTimeout(() => mine() && connect(false, tries + 1), A.retryMs); return; }
+    drop(); setStatus('failed');
+  };
+  a.preload = 'none';
+  if (!useDirect) { a.crossOrigin = 'anonymous'; a.node = ctx.createMediaElementSource(a); a.node.connect(G.input); }
+  a.addEventListener('playing', () => { if (!mine()) return; clearTimeout(timer); live = true; quietSince = 0; if (!playedFrom) playedFrom = Date.now(); setStatus(useDirect ? 'direct' : 'playing'); });
+  a.addEventListener('waiting', () => { if (!mine() || !live) return; clearTimeout(timer); timer = setTimeout(lost, A.connectMs); });
+  a.addEventListener('error', lost);
+  a.addEventListener('ended', () => { if (S.station.tape) { if (mine()) stop(); } else lost(); });
+  a.src = S.station.url;
+  timer = setTimeout(() => { if (!mine() || settled) return; settled = true; drop(); setStatus('failed'); }, A.connectMs);
+  a.play().catch(e => { if (mine() && e.name === 'NotAllowedError') { settled = true; drop(); setStatus('blocked'); } });
+  setStatus('connecting');
+}
+function play() {
+  if (!on) { on = true; }
+  buildGraph(); ctx.resume();
+  connect(false, 0);
+}
+function stop() { token++; drop(); setStatus(on ? 'stopped' : 'standby'); }
+function power() { if (on) { on = false; sleepAt = 0; paintSleep(); stop(); } else play(); }
+function tune(st) {
+  if (!st) return;
+  endRec(); drop();
+  if (st.url !== S.station.url || st.tape) played = 0;
+  S.station = st; if (!st.tape) radio = st; save();
+  ping(st); play();
+}
+function step(d) {
+  if (!dial.length) return;
+  const i = here();
+  tune(dial[i < 0 ? 0 : (i + d + dial.length) % dial.length]);
+}
+
+// ---------- tape recorder ----------
+const R = M.recorder;
+const db = new Promise((ok, no) => { const q = indexedDB.open(R.database, 1); q.onupgradeneeded = () => q.result.createObjectStore(R.store, { keyPath: 'id' }); q.onsuccess = () => { q.result.onversionchange = () => q.result.close(); ok(q.result); }; q.onerror = () => no(q.error); });
+db.catch(() => {});
+const disk = async (mode, fn) => { const d = await db; return new Promise((ok, no) => { const t = d.transaction(R.store, mode), q = fn(t.objectStore(R.store)); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };
+const clockText = ms => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+// A tape has the same shape as a station, so the tuner can play it.
+const asTape = t => ({ tape: t.id, name: `${t.name} - ${new Date(t.id).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`, url: URL.createObjectURL(t.blob), country: clockText(t.ms), codec: M.text.tape, blob: t.blob });
+function record() {
+  if (rec) { rec.byHand = true; return endRec(); }
+  if (!live || S.station.tape) return flash('recNeedsRadio');
+  if (direct) return flash('recDirect');
+  const type = window.MediaRecorder && R.types.find(t => MediaRecorder.isTypeSupported(t));
+  if (!type) return flash('recError');
+  const chunks = [], name = S.station.name, id = Date.now();
+  let m;
+  try { m = new MediaRecorder(G.rec.stream, { mimeType: type, audioBitsPerSecond: R.bitsPerSecond }); m.start(R.chunkMs); }
+  catch (e) { return flash('recError'); }
+  m.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  m.onerror = () => endRec();
+  m.onstop = async () => {
+    if (rec === m) { rec = null; paint(); } // the browser ended the recording by itself
+    const say = text => window.PrototypeShell?.toast(text, { timeoutMs: R.toastMs });
+    if (!chunks.length) { flash('recError'); return say(M.text.toastError); }
+    const t = { id, name, ms: m.ms ?? Date.now() - id, blob: new Blob(chunks, { type: type.split(';')[0] }) };
+    // Show the tape first. Storage can be slow, blocked or never answer.
+    tapes = [asTape(t), ...tapes];
+    if (m.byHand || S.band === tapeBand.id) band(tapeBand.id);
+    flash('recorded'); say(M.text.toastStored.replace('{name}', () => name).replace('{time}', clockText(t.ms)));
+    try { await Promise.race([disk('readwrite', s => s.put(t)), new Promise((ok, no) => setTimeout(() => no(new Error('timeout')), R.diskMs))]); }
+    catch (e) { flash('recMemory'); say(M.text.toastMemory); }
+  };
+  m.t0 = id; rec = m; flash(''); paint();
+}
+function endRec() { if (!rec) return; const m = rec; rec = null; m.ms = Date.now() - m.t0; if (m.state !== 'inactive') m.stop(); paint(); }
+function saveTape(t) {
+  const a = mk('a'); a.href = t.url; a.download = `${t.name.replace(/[^\p{L}\p{N} ._-]+/gu, '-')}.${R.extensions[t.blob.type]}`;
+  document.body.append(a); a.click(); a.remove();
+}
+async function eraseTape(t) {
+  if (S.station.url === t.url) { stop(); S.station = radio; }
+  tapes = tapes.filter(x => x !== t); disk('readwrite', s => s.delete(t.tape)).catch(() => {}); URL.revokeObjectURL(t.url); band(tapeBand.id);
+}
+const tapeBand = M.bands.find(b => b.tapes);
+const here = () => dial.findIndex(s => s.url === S.station.url);
+
+// ---------- station directory ----------
+async function api(path) {
+  for (const host of M.directory.servers) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), M.directory.timeoutMs);
+    try { const r = await fetch(host + path, { signal: c.signal }); if (r.ok) return await r.json(); }
+    catch (e) { /* try the next server */ }
+    finally { clearTimeout(t); }
+  }
+  throw new Error('directory');
+}
+function clean(rows) {
+  const seen = new Set();
+  return rows.filter(r => {
+    const u = r.url_resolved || r.url;
+    if (!/^https:\/\//i.test(u) || r.hls || seen.has(u) || !M.directory.codecs.includes(r.codec)) return false;
+    return seen.add(u);
+  }).map(r => ({ id: r.stationuuid, name: String(r.name).trim(), url: r.url_resolved || r.url, country: r.countrycode, codec: r.codec, bitrate: r.bitrate }));
+}
+// The directory asks players to report a station start. It ranks stations with this count.
+const ping = st => { if (st.id) api('/json/url/' + encodeURIComponent(st.id)).catch(() => {}); };
+async function load(params) {
+  const req = ++bandReq;
+  flash('loading', true);
+  try {
+    const rows = clean(await api('/json/stations/search?' + new URLSearchParams({ ...M.directory.query, limit: M.directory.limit, ...params })));
+    if (req !== bandReq) return;
+    dial = rows; flash(rows.length ? '' : 'empty');
+  } catch (e) { if (req !== bandReq) return; dial = []; flash('offline'); }
+  paintList(); paint();
+}
+function band(id) {
+  const b = M.bands.find(x => x.id === id) || M.bands[0];
+  S.band = b.id; save(); paintBands();
+  if (b.id === M.bands[0].id) { bandReq++; dial = M.stations; flash(''); paintList(); paint(); }
+  else if (b.tapes) { bandReq++; dial = tapes; flash(dial.length ? '' : 'noTapes'); paintList(); paint(); }
+  else load(b.tag ? { tag: b.tag } : {});
+}
+
+// ---------- drawing ----------
+function flash(key, hold) { held = key; statusUntil = key ? (hold ? Infinity : Date.now() + M.messageMs) : 0; paintDisplay(); }
+const lamp = (id, v) => $(id).classList.toggle('on', !!v);
+const press = (id, v) => $(id).setAttribute('aria-pressed', !!v);
+let shift = 0;
+function paintDisplay() {
+  const msg = held && Date.now() < statusUntil ? held : status, n = S.station.name, w = M.marquee.chars;
+  let t = n;
+  if (n.length > w && on) { const r = n + M.marquee.gap, k = shift % r.length; t = (r + r).slice(k, k + w); }
+  const put = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+  put('dispName', t);
+  put('dispInfo', [S.station.country, S.station.codec, S.station.bitrate ? S.station.bitrate + ' kbps' : ''].filter(Boolean).join('  '));
+  put('dispStatus', rec && msg === status ? `${M.status.recording} ${clockText(Date.now() - rec.t0)}` : M.status[msg === 'playing' && S.station.tape ? 'tapePlaying' : msg]);
+  const i = here();
+  seg($('channel'), on ? (i < 0 ? '--' : String(i + 1).padStart(2, '0')) : '--');
+}
+function paint() {
+  $('rack').classList.toggle('off', !on);
+  press('power', on); press('play', live); press('rec', rec); $('rec').querySelector('span').textContent = rec ? M.text.recEnd : M.text.rec; press('eqOn', S.eqOn); press('link', S.link); press('loudness', S.loudness); press('static', S.static); press('mute', muted);
+  lamp('lAir', live); lamp('lTuned', live); lamp('lDirect', live && direct); lamp('lMem', storing);
+  $('eqUnit').classList.toggle('live', S.eqOn && on && !direct);
+  $('tape').classList.toggle('running', live);
+  $('label').textContent = S.station.name;
+  document.querySelectorAll('#list .pick').forEach((b, i) => b.setAttribute('aria-current', dial[i] && dial[i].url === S.station.url));
+  document.querySelectorAll('#presets button').forEach((b, i) => { b.setAttribute('aria-pressed', S.presets[i].url === S.station.url); b.title = S.presets[i].name; b.ariaLabel = `${i + 1}: ${S.presets[i].name}`; });
+  paintDisplay();
+}
+function paintList() {
+  $('list').replaceChildren(...dial.map((s, i) => {
+    const b = mk('button', 'pick'); b.append(mk('span', '', i + 1), mk('span', '', s.name), mk('span', '', s.country || ''));
+    b.title = s.name; b.onclick = () => tune(s);
+    const li = mk('li'); li.append(b);
+    if (s.tape) {
+      const keep = mk('button', 'tool', M.text.save), rub = mk('button', 'tool', M.text.erase);
+      keep.ariaLabel = `${M.text.save}: ${s.name}`; keep.onclick = () => saveTape(s);
+      rub.onclick = () => { if (rub.dataset.sure) return eraseTape(s); rub.dataset.sure = 1; rub.textContent = M.text.eraseSure; setTimeout(() => { delete rub.dataset.sure; rub.textContent = M.text.erase; }, M.messageMs); };
+      li.append(keep, rub);
+    }
+    return li;
+  }));
+  $('list').scrollTop = 0;
+}
+const key = (label, fn) => { const b = mk('button', 'key'); b.append(mk('span', '', label)); b.onclick = fn; b.setAttribute('aria-pressed', false); return b; };
+$('bands').append(...M.bands.map(b => key(b.label, () => band(b.id))));
+const paintBands = () => [...$('bands').children].forEach((b, i) => b.setAttribute('aria-pressed', M.bands[i].id === S.band));
+function preset(i) {
+  if (!S.presets[i]) return;
+  if (storing && S.station.tape) { storing = false; flash('tapePreset'); paint(); }
+  else if (storing) { S.presets[i] = S.station; storing = false; save(); flash('stored'); paint(); }
+  else tune(S.presets[i]);
+}
+$('presets').append(...S.presets.map((p, i) => key(i + 1, () => preset(i))));
+const memKey = key(M.text.memory, () => { storing = !storing; flash(storing ? 'store' : '', storing); paint(); });
+memKey.removeAttribute('aria-pressed'); $('presets').after(memKey); $('presets').parentElement.style.cssText = 'display:grid;grid-template-columns:auto auto;align-items:end;justify-content:start;column-gap:4px';
+$('presets').previousElementSibling.style.gridColumn = '1/-1';
+let sleepSel = 0;
+$('sleep').append(...[0, ...M.sleepMinutes].map(m => key(m || M.text.off, () => { sleepSel = m; sleepAt = m && on ? Date.now() + m * 60000 : 0; if (!on) sleepSel = 0; paintSleep(); })));
+function paintSleep() { if (!sleepAt) sleepSel = 0; [...$('sleep').children].forEach((b, i) => b.setAttribute('aria-pressed', [0, ...M.sleepMinutes][i] === sleepSel)); lamp('lSleep', sleepAt); }
+
+// ---------- knobs and faders: one control, two looks ----------
+function control(node, r, label, get, set, reset, look, slot) {
+  node.tabIndex = 0; node.setAttribute('role', 'slider'); node.ariaLabel = label;
+  node.setAttribute('aria-valuemin', r.min); node.setAttribute('aria-valuemax', r.max);
+  if (slot) node.setAttribute('aria-orientation', 'vertical');
+  const show = () => { look((get() - r.min) / (r.max - r.min)); node.setAttribute('aria-valuenow', +get().toFixed(1)); };
+  const put = v => { set(clamp(Math.round(v / r.step) * r.step, r)); applyAudio(); save(); repaint.forEach(f => f()); };
+  let y0, v0;
+  node.addEventListener('pointerdown', e => { node.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = get(); });
+  node.addEventListener('pointermove', e => { if (!node.hasPointerCapture(e.pointerId)) return; put(v0 + (y0 - e.clientY) / (slot ? node.clientHeight : M.dragPixels) * (r.max - r.min)); });
+  node.addEventListener('wheel', e => { e.preventDefault(); put(get() - Math.sign(e.deltaY) * r.step); }, { passive: false });
+  node.addEventListener('dblclick', () => put(reset));
+  node.addEventListener('keydown', e => {
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    const v = d ? get() + d * r.step : e.key === 'Home' ? r.min : e.key === 'End' ? r.max : null;
+    if (v !== null) { e.preventDefault(); e.stopPropagation(); put(v); }
+  });
+  repaint.push(show); show();
+  return put;
+}
+const repaint = [], turn = {};
+document.querySelectorAll('.knob').forEach(k => {
+  const n = k.dataset.k, r = M.knobs[n];
+  turn[n] = control(k, r, M.text[n], () => S[n], v => { S[n] = v; }, M.defaults[n], p => k.style.setProperty('--a', (p - 0.5) * r.sweep + 'deg'));
+});
+for (const c of ['L', 'R']) M.eq.names.forEach((name, i) => {
+  const f = mk('div', 'fader'), s = mk('div', 'slot'), i2 = mk('i'); s.append(i2); f.append(mk('span', '', name), s); $('f' + c).append(f);
+  control(s, M.eq, `${c === 'L' ? M.text.left : M.text.right} ${name} Hz`, () => S.eq[c][i], v => { S.eq[c][i] = v; if (S.link) S.eq[c === 'L' ? 'R' : 'L'][i] = v; }, 0, p => { i2.style.top = (1 - p) * 100 + '%'; }, true);
+});
+
+// ---------- level meter ----------
+const cap = mk('span', 'cap', M.text.output); $('meter').append(cap);
+const leds = M.meter.levels.map((db, i) => { const a = mk('i'), b = mk('i'); [a, b].forEach(x => x.style.setProperty('--c', M.theme[M.meter.colors[i]])); $('meter').append(a, mk('span', '', db), b); return [a, b]; });
+$('meter').append(mk('span', '', M.text.l), mk('span'), mk('span', '', M.text.r));
+const FLOOR = -120, shown = [FLOOR, FLOOR], samples = new Float32Array(A.fftSize);
+const peak = n => { n.getFloatTimeDomainData(samples); let p = 0; for (const v of samples) p = Math.max(p, Math.abs(v)); return p; };
+function frame() {
+  requestAnimationFrame(frame);
+  [0, 1].forEach(c => {
+    const db = ctx && on && !direct ? 20 * Math.log10(peak(c ? G.mR : G.mL) || 1e-6) : FLOOR;
+    shown[c] = Math.max(db, shown[c] - M.meter.releaseDbPerFrame, FLOOR);
+    M.meter.levels.forEach((l, i) => leds[i][c].classList.toggle('on', shown[c] >= l));
+  });
+  $('meter').style.setProperty('--glow', Math.max(0, 1 - Math.max(...shown) / M.finish.glowFloorDb).toFixed(2));
+  // Some browsers give a silent graph for live streams. Then use the direct path.
+  if (live && !direct && ctx.state === 'running') {
+    if (peak(G.tap) > A.silencePeak) quietSince = 0;
+    else if (!quietSince) quietSince = Date.now();
+    else if (Date.now() - quietSince > A.silenceMs) { quietSince = 0; connect(true, 0); }
+  }
+}
+
+// ---------- events ----------
+$('power').onclick = power; $('play').onclick = play; $('stop').onclick = stop; $('rec').onclick = record;
+addEventListener('beforeunload', e => { if (rec) e.preventDefault(); });
+$('up').onclick = () => step(1); $('down').onclick = () => step(-1);
+$('flat').onclick = () => { S.eq = flatEq(); save(); applyAudio(); repaint.forEach(f => f()); };
+for (const id of ['eqOn', 'link', 'loudness', 'static']) $(id).onclick = () => { S[id] = !S[id]; save(); applyAudio(); paint(); };
+const mute = () => { muted = !muted; applyAudio(); paint(); };
+$('mute').onclick = mute;
+$('search').onsubmit = e => {
+  e.preventDefault();
+  const p = {}; if ($('q').value.trim()) p.name = $('q').value.trim(); if ($('cc').value) p.countrycode = $('cc').value;
+  S.band = ''; paintBands(); load(p);
+};
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select')) return;
+  if (e.key === ' ' && e.target.closest('button')) return;
+  const act = { ' ': () => live || status === 'connecting' ? stop() : play(), r: record, R: record, ArrowRight: () => step(1), ArrowLeft: () => step(-1), ArrowUp: () => turn.volume(S.volume + M.knobs.volume.step), ArrowDown: () => turn.volume(S.volume - M.knobs.volume.step) }[e.key]
+    || (/^[1-9]$/.test(e.key) ? () => preset(e.key - 1) : null);
+  if (act) { e.preventDefault(); act(); }
+});
+$('cc').append(new Option(M.text.country, ''));
+api('/json/countries').then(rows => $('cc').append(...rows.filter(r => r.iso_3166_1).map(r => new Option(r.name, r.iso_3166_1)))).catch(() => {});
+
+const two = n => String(n).padStart(2, '0');
+function tick() {
+  const d = new Date(); seg($('clock'), `${two(d.getHours())}:${two(d.getMinutes())}`);
+  const s = Math.floor((rec ? Date.now() - rec.t0 : played + (playedFrom ? Date.now() - playedFrom : 0)) / 1000); seg($('counter'), `${two(Math.floor(s / 60) % 100)}:${two(s % 60)}`);
+  if (sleepAt && Date.now() > sleepAt) power();
+  if (rec && Date.now() - rec.t0 > R.maxMinutes * 60000) endRec();
+}
+setInterval(tick, 500); tick();
+setInterval(() => { shift++; paintDisplay(); }, M.marquee.stepMs);
+band(S.band); paint(); paintSleep(); frame();
+disk('readonly', s => s.getAll()).then(rows => { tapes = [...tapes, ...rows.map(asTape).reverse()]; if (S.band === tapeBand.id) band(S.band); }).catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -374,6 +374,24 @@ Read them before writing the first line, not after debugging.
   The model host logs an `INFO: Created TensorFlow Lite XNNPACK delegate` line as a console error.
   Filter it out in tests.
 
+### Live audio streams (2026-12: `netwave-80`)
+
+- Web Audio gives silence for a cross-origin stream without CORS headers.
+  Load the stream with `crossOrigin = "anonymous"` first, and on an error play it again without that attribute and without processing.
+  Show this state to the user, because the equalizer, meters and recorder then have no effect.
+- A station URL can redirect from HTTPS to plain HTTP.
+  Use the final HTTPS address in the manifest.
+- Record from the graph before the volume and equalizer nodes, so mute does not make a silent tape.
+- A `blob:` URL is not valid after a reload.
+  Do not save a tape as the last station.
+- Show a new recording before you write it to IndexedDB, and put a time limit on the write.
+  An `await` on storage that never answers lost the tape with no message.
+- A short message on a themed display is easy to miss.
+  Also show a shared toast, and open the list that holds the new item.
+- Keep light reflections on a static layer and turn only the pointer of a knob.
+  A reflection that turns with the knob looks false.
+- Playwright Chromium plays an endless local WAV stream, so stream tests need no internet.
+
 ### Manifest-driven code
 
 - The manifest is the schema, so sanitise anything read from `localStorage` or an imported file against it.
