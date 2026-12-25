@@ -67,6 +67,14 @@
     "ignore": ["Music", "Speech", "Narration, monologue", "Conversation", "Musical instrument", "Silence", "Inside, small room", "Inside, large room or hall", "Outside, urban or manmade", "Outside, rural or natural", "Animal", "Vehicle", "Noise", "Static", "White noise", "Radio", "Television", "Sound effect", "Speech synthesizer", "Breathing", "Gasp", "Snort", "Sigh"],
     "text": { "key": "Sound ID", "music": "Music", "speech": "Speech", "heard": "HEARD: {names}", "loading": "SOUND ID: LOADING 10 MB", "waiting": "SOUND ID: LISTENING", "idle": "SOUND ID: START A STATION", "direct": "SOUND ID: THIS STATION BLOCKS IT", "failed": "SOUND ID DID NOT LOAD" }
   },
+  "subtitles": {
+    "module": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",
+    "models": [{ "id": "tiny", "label": "Fast (41 MB)", "repo": "onnx-community/whisper-tiny" }, { "id": "base", "label": "Better (77 MB)", "repo": "onnx-community/whisper-base" }],
+    "model": "base", "device": "wasm", "dtype": "q8", "sampleRate": 16000, "startToken": 50258,
+    "languages": ["es", "en", "de", "fr", "it", "pt", "nl", "pl", "uk", "ru", "sv", "tr", "ca", "el", "ar", "hi", "ja", "ko", "zh"],
+    "minSeconds": 4, "maxSeconds": 10, "pauseSeconds": 0.3, "quietPart": 0.12, "loudKeep": 0.995, "speechFrom": 0.15, "sureFrom": 0.7, "queue": 2, "lines": 80, "tries": 4, "retryMs": 15000, "repeatWords": 9, "repeatPart": 0.4,
+    "text": { "key": "Subtitles", "unit": "Subtitle unit NS-20", "auto": "Detect language", "language": "Language", "model": "Quality", "loading": "LOADING {mb} MB", "retry": "THE MODEL SERVER IS BUSY - NEW TRY SOON", "ready": "LISTENING FOR SPEECH", "busy": "WRITING", "behind": "TOO SLOW ON THIS DEVICE - SOME WORDS ARE LOST", "idle": "START A STATION", "direct": "THIS STATION BLOCKS SUBTITLES", "failed": "SUBTITLES DID NOT LOAD", "empty": "The words appear here some seconds after the sound. A computer wrote them, so some words are wrong." }
+  },
   "links": { "directory": "https://www.radio-browser.info/" },
   "icons": {
     "power": { "line": "M12 3v9M7.05 6.3a8 8 0 1 0 9.9 0" }, "down": { "line": "M15 5l-7 7 7 7" }, "up": { "line": "M9 5l7 7-7 7" },
@@ -81,7 +89,7 @@
   },
   "sync": { "memoryId": "key-", "deviceKey": "netwave80.device", "movedKey": "netwave80.moved", "recentLimit": 30, "replayMinutes": 10 },
   "storageKey": "netwave80.v1",
-  "defaults": { "volume": 5, "bass": 0, "treble": 0, "balance": 0, "loudness": false, "panel": false, "detect": false, "static": true, "eqOn": true, "link": true, "band": "house", "index": 0, "presets": [0, 4, 5, 8, 9, 12] },
+  "defaults": { "volume": 5, "bass": 0, "treble": 0, "balance": 0, "loudness": false, "panel": false, "detect": false, "subs": false, "static": true, "eqOn": true, "link": true, "band": "house", "index": 0, "presets": [0, 4, 5, 8, 9, 12] },
   "knobs": {
     "volume": { "min": 0, "max": 10, "step": 0.2, "sweep": 270 },
     "bass": { "min": -10, "max": 10, "step": 1, "sweep": 270 },
@@ -393,6 +401,18 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
 @media(prefers-reduced-motion:reduce){.key::after,.pad{transition:none}#rec[aria-pressed=true] big{animation:none}}
 </style>
 <style>
+/* ---- subtitles ---- */
+.subhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.subhead .name{flex:1 1 180px}
+.subhead select{height:44px;padding:0 10px;font-size:16px;border:0;border-radius:3px;background:#050706;color:var(--green);box-shadow:inset 0 3px 7px #000,0 1px 0 #ffffff4d}
+#subsLines{position:relative;z-index:1;list-style:none;margin:6px 0 0;padding:0;height:168px;overflow-y:auto;font:18px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#e9f3ea;scrollbar-color:#666 #111}
+#subsLines li{padding:3px 0;overflow-wrap:anywhere}#subsLines time{color:var(--green);opacity:.75;font-size:13px;margin-right:10px}
+#subsLines .note{opacity:.75}
+[data-face=gold] .front{order:-2}[data-face=gold] .subs{order:-1}
+[data-face=gold] .subs .glass,[data-face=gold] .subhead select{background:linear-gradient(#17120a,#060402)}
+[data-face=gold] .subs .glass{box-shadow:inset 0 0 0 1px #000,0 0 0 2px var(--g-trim),0 0 0 3px #6f5522}
+[data-face=gold] #subsLines{color:#f6ecd2}
+</style>
+<style>
 /* ---- gold face: a second layout for the same controls ---- */
 .choices{display:flex;flex-wrap:wrap;gap:8px}
 #faces{display:flex;border:1px solid var(--rule);border-radius:8px;background:var(--paper);overflow:hidden}
@@ -501,7 +521,7 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
       <div class="turn"><span class="lab" data-g="band"></span><div class="knob big" data-k="band"><i></i></div><span id="bandNow"></span></div>
       <div class="window"><div class="pair" id="levels"></div><div class="strip2"><div data-from="#info"></div><div data-from="#tunerLamps"></div></div></div>
       <div class="turn" data-from="#volume"></div>
-      <div class="strip"><div data-from="#power"></div><div data-from="#calls"></div><div data-from="#updown"></div><div class="row"><span data-from="#mute"></span><span data-from="#detect"></span><button class="key" id="panel"><span data-g="panel"></span></button></div></div>
+      <div class="strip"><div data-from="#power"></div><div data-from="#calls"></div><div data-from="#updown"></div><div class="row"><span data-from="#mute"></span><span data-from="#detect"></span><span data-from="#subsKey"></span><button class="key" id="panel"><span data-g="panel"></span></button></div></div>
       <div class="sub"><div data-from="#tone"></div><div class="row"><span data-from="#loudness"></span><span data-from="#static"></span></div><div data-from="#sleepGroup"></div></div>
     </section>
     <section class="unit gold dials">
@@ -528,6 +548,10 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
       </div>
       <div class="updown" id="updown"><button class="pad" id="down"><span data-t="down"></span><big data-icon="down"></big></button><button class="pad" id="up"><span data-t="up"></span><big data-icon="up"></big></button></div>
     </section>
+    <section class="unit subs" id="subsUnit" hidden>
+      <div class="subhead"><div class="name"><b data-t="brand"></b><span id="subsName"></span></div><select id="subsLang"></select><select id="subsModel"></select></div>
+      <div class="glass"><div class="dot amber" id="subsState" role="status"></div><ol id="subsLines" tabindex="0"></ol></div>
+    </section>
     <section class="unit eq" id="eqUnit">
       <div class="inlay">
         <div class="side"><div class="name"><b data-t="brand"></b><span data-t="eqName"></span></div><button class="pad" id="flat"><span data-t="flat"></span></button></div>
@@ -539,7 +563,7 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
     <section class="unit amp">
       <div class="inlay">
         <div class="row" style="justify-content:space-between"><div class="name"><b data-t="brand"></b><span data-t="ampName"></span></div>
-          <div class="row"><button class="key" id="loudness"><span data-t="loudness"></span></button><button class="key" id="static"><span data-t="static"></span></button><button class="key" id="detect"><span></span></button><button class="key" id="mute"><span data-t="mute"></span></button></div></div>
+          <div class="row"><button class="key" id="loudness"><span data-t="loudness"></span></button><button class="key" id="static"><span data-t="static"></span></button><button class="key" id="detect"><span></span></button><button class="key" id="subsKey"><span></span></button><button class="key" id="mute"><span data-t="mute"></span></button></div></div>
         <div class="knobs" id="tone"><div><span class="lab" data-t="bass"></span><div class="knob" data-k="bass"><i></i></div></div><div><span class="lab" data-t="treble"></span><div class="knob" data-k="treble"><i></i></div></div><div><span class="lab" data-t="balance"></span><div class="knob" data-k="balance"><i></i></div></div></div>
       </div>
       <div class="meter" id="meter"></div>
@@ -639,7 +663,7 @@ const surfaces = {}; // the 3D view uses the same textures
 
 // ---------- state ----------
 const flatEq = () => ({ L: M.eq.bands.map(() => 0), R: M.eq.bands.map(() => 0) });
-const S = { ...M.defaults, face: M.faces.default, eq: flatEq(), presets: M.defaults.presets.map(i => M.stations[i]), station: M.stations[M.defaults.index] };
+const S = { ...M.defaults, face: M.faces.default, subsLang: 'auto', subsModel: M.subtitles.model, eq: flatEq(), presets: M.defaults.presets.map(i => M.stations[i]), station: M.stations[M.defaults.index] };
 // Keep only stored values that the manifest allows.
 let hadPresets = false;
 const isStation = s => s && typeof s.name === 'string' && /^https?:/i.test(s.url);
@@ -653,6 +677,8 @@ try {
   hadPresets = Array.isArray(saved.presets);
   if (M.bands.some(b => b.id === saved.band)) S.band = saved.band;
   if (M.faces.list.some(f => f.id === saved.face)) S.face = saved.face;
+  if (M.subtitles.languages.includes(saved.subsLang)) S.subsLang = saved.subsLang;
+  if (M.subtitles.models.some(m => m.id === saved.subsModel)) S.subsModel = saved.subsModel;
 } catch (e) { /* storage is optional */ }
 const save = () => { try { localStorage.setItem(M.storageKey, JSON.stringify({ ...S, station: S.station.tape ? radio : S.station })); } catch (e) { /* storage is optional */ } };
 let radio = S.station; // the last radio station; a tape is never saved as the station
@@ -758,7 +784,7 @@ function play() {
   if (!on) { on = true; }
   buildGraph(); ctx.resume();
   link.show(S.station);
-  connect(false, 0); titles.start(); hear.start();
+  connect(false, 0); titles.start(); hear.start(); subs.start();
 }
 function stop() { token++; drop(); setStatus(on ? 'stopped' : 'standby'); }
 function power() { if (on) { on = false; sleepAt = 0; paintSleep(); stop(); } else play(); }
@@ -889,25 +915,27 @@ const titles = (() => {
 // ---------- sound detector: a small model names what it hears. It runs in this page, and no sound leaves it. ----------
 const hear = (() => {
   const Q = M.detector, X = Q.text;
-  let classifier, loading = null, failed = false, tap = null, chunks = [], held = 0, scores = new Map(), heard = '', heardAt = 0, from = '';
+  let classifier, loading = null, failed = false, tap = null, wired = false, chunks = [], held = 0, scores = new Map(), heard = '', heardAt = 0, from = '';
   // This small processor copies the sound before the equalizer. It gives silence to its output.
   const code = `registerProcessor('tap', class extends AudioWorkletProcessor {
     constructor() { super(); this.b = new Float32Array(4096); this.n = 0; }
     process([input]) { const l = input[0], r = input[1] || l; if (l) for (let i = 0; i < l.length; i++) { this.b[this.n++] = (l[i] + r[i]) / 2; if (this.n === this.b.length) { this.port.postMessage(this.b); this.n = 0; } } return true; }
   });`;
+  const wanted = () => S.detect || S.subs;
+  const wire = () => { if (tap && wired !== wanted()) { wired = !wired; if (wired) G.input.connect(tap); else G.input.disconnect(tap); } };
   async function load() {
     await ctx.audioWorklet.addModule('data:text/javascript,' + encodeURIComponent(code)); // a data address also works in a local file
+    tap = new AudioWorkletNode(ctx, 'tap', { outputChannelCount: [1] });
+    tap.port.onmessage = e => { subs.sound(e.data); chunks.push(e.data); held += e.data.length; while (held - chunks[0].length >= ctx.sampleRate * Q.seconds) held -= chunks.shift().length; };
+    tap.connect(ctx.destination); wire();
     const { AudioClassifier, FilesetResolver } = await import(Q.module);
     classifier = await AudioClassifier.createFromOptions(await FilesetResolver.forAudioTasks(Q.wasm), { baseOptions: { modelAssetPath: Q.model }, maxResults: -1 });
-    tap = new AudioWorkletNode(ctx, 'tap', { outputChannelCount: [1] });
-    tap.port.onmessage = e => { chunks.push(e.data); held += e.data.length; while (held - chunks[0].length >= ctx.sampleRate * Q.seconds) held -= chunks.shift().length; };
-    tap.connect(ctx.destination);
   }
   const reset = () => { chunks = []; held = 0; scores.clear(); heard = ''; };
   const score = names => Math.max(0, ...names.map(n => scores.get(n) || 0));
   function listen() {
     if (from !== S.station.url || !live) { from = S.station.url; reset(); }
-    if (S.detect && classifier && live && !direct && !document.hidden && held >= ctx.sampleRate * Q.seconds) {
+    if (wanted() && classifier && live && !direct && !document.hidden && held >= ctx.sampleRate * Q.seconds) {
       const sound = new Float32Array(held); let at = 0; for (const c of chunks) { sound.set(c, at); at += c.length; }
       try { for (const c of classifier.classify(sound, ctx.sampleRate)[0].classifications[0].categories) scores.set(c.categoryName, (scores.get(c.categoryName) || 0) * Q.keep + c.score * (1 - Q.keep)); }
       catch (e) { console.warn(e); classifier = null; failed = true; }
@@ -917,19 +945,114 @@ const hear = (() => {
     lamp('lMusic', live && score(Q.music) >= Q.lampFrom); lamp('lSpeech', live && score(Q.speech) >= Q.lampFrom);
   }
   function start() {
-    if (!S.detect || !ctx) return;
-    loading ??= load().catch(e => { console.warn(e); failed = true; loading = null; }).then(() => { if (tap && S.detect) G.input.connect(tap); paintDisplay(); });
+    if (!wanted() || !ctx) return;
+    wire();
+    loading ??= load().catch(e => { console.warn(e); failed = true; loading = null; }).then(paintDisplay);
   }
   function show() { press('detect', S.detect); for (const id of ['dispHeard', 'lMusic', 'lSpeech']) $(id).hidden = !S.detect; paintDisplay(); }
   $('detect').firstElementChild.textContent = X.key; $('lMusic').lastElementChild.textContent = X.music; $('lSpeech').lastElementChild.textContent = X.speech;
   $('detect').onclick = () => {
     S.detect = !S.detect; save(); reset(); failed = false;
-    if (tap) { if (S.detect) G.input.connect(tap); else G.input.disconnect(tap); } else start();
+    wire(); start();
     show();
   };
   setInterval(listen, Q.everyMs);
   addEventListener('load', show);
-  return { start, text: () => !S.detect ? '' : failed ? X.failed : !on || !live ? X.idle : direct ? X.direct : !classifier ? X.loading : heard ? X.heard.replace('{names}', () => heard) : X.waiting };
+  return { start, wire, speech: () => classifier ? score(Q.speech) : null, text: () => !S.detect ? '' : failed ? X.failed : !on || !live ? X.idle : direct ? X.direct : !classifier ? X.loading : heard ? X.heard.replace('{names}', () => heard) : X.waiting };
+})();
+
+// ---------- subtitles: a speech model writes the words. It runs in a worker of this page, and no sound leaves it. ----------
+const subs = (() => {
+  const Q = M.subtitles, X = Q.text, list = $('subsLines');
+  let worker = null, ready = false, failed = false, busy = false, behind = false, mb = 0, queue = [], part = [], size = 0, quiet = 0, loud = 0, said = 0, from = '', last = '';
+  const found = new Map(); // the language of each station
+  let tries = 0, again = 0;
+  const code = `import { pipeline, Tensor } from '${Q.module}';
+    let asr; const files = {};
+    onmessage = async ({ data: d }) => {
+      try {
+        if (d.repo) { asr = await pipeline('automatic-speech-recognition', d.repo, { device: d.device, dtype: d.dtype, progress_callback: p => { if (p.total) { files[p.file] = p.loaded || 0; postMessage({ loaded: Object.values(files).reduce((a, b) => a + b, 0) }); } } }); return postMessage({ ready: true }); }
+        let language = d.language, sure = 1;
+        if (!language) { // one step of the model gives a score for each language
+          const { logits } = await asr.model({ ...await asr.processor(d.sound), decoder_input_ids: new Tensor('int64', [BigInt(d.startToken)], [1, 1]) });
+          const all = Object.entries(asr.model.generation_config.lang_to_id).map(([k, i]) => [k.slice(2, -2), logits.data[i]]).sort((a, b) => b[1] - a[1]);
+          language = all[0][0]; sure = 1 / all.reduce((sum, a) => sum + Math.exp(a[1] - all[0][1]), 0);
+        }
+        const { text } = await asr(d.sound, { language, task: 'transcribe' });
+        postMessage({ text, language, sure, url: d.url });
+      } catch (e) { postMessage({ error: String(e) }); }
+    };`;
+  const clear = () => { queue = []; part = []; size = quiet = loud = said = 0; behind = false; };
+  function note(text) { list.replaceChildren(mk('li', 'note', text)); last = ''; }
+  function add(text, language) {
+    text = text.trim(); const words = text.toLowerCase().split(/\s+/);
+    // The model describes music in brackets, and it sometimes repeats words when nobody speaks.
+    if (!/\p{L}/u.test(text) || /^[\[(*♪].*[\])*♪]$/.test(text) || text === last || words.length >= Q.repeatWords && new Set(words).size / words.length < Q.repeatPart) return;
+    last = text; list.querySelector('.note')?.remove();
+    const d = new Date(), li = mk('li'), end = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    const t = mk('span', '', text); t.lang = language; li.append(mk('time', '', `${two(d.getHours())}:${two(d.getMinutes())}`), t); list.append(li);
+    while (list.children.length > Q.lines) list.firstChild.remove();
+    if (end) list.scrollTop = list.scrollHeight; // do not move the list while you read older lines
+  }
+  function quit() { clearTimeout(again); again = 0; worker?.terminate(); worker = null; ready = busy = false; mb = 0; clear(); }
+  function start() {
+    if (!S.subs || !ctx || worker || again || failed) return;
+    const m = Q.models.find(m => m.id === S.subsModel);
+    try { const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); worker = new Worker(u, { type: 'module' }); }
+    catch (e) { console.warn(e); failed = true; return paintDisplay(); }
+    const mine = worker, fail = e => { if (mine !== worker) return; console.warn(e.error || e.message || e);
+      const early = !ready; quit();
+      if (early && ++tries < Q.tries) again = setTimeout(() => { again = 0; start(); }, Q.retryMs); else failed = true; // a download can fail for a short time
+      paintDisplay();
+    };
+    worker.onerror = fail;
+    worker.onmessage = ({ data: d }) => {
+      if (mine !== worker) return;
+      if (d.error) return fail(d);
+      if (d.loaded) { mb = Math.round(d.loaded / 1e6); return paintDisplay(); }
+      if (d.ready) { ready = true; tries = 0; }
+      else { busy = false; if (d.sure >= Q.sureFrom) found.set(d.url, d.language); if (S.subs && d.url === S.station.url) add(d.text, d.language); }
+      next(); paintDisplay();
+    };
+    worker.postMessage({ repo: m.repo, device: Q.device, dtype: Q.dtype });
+  }
+  async function next() {
+    if (!ready || busy || !queue.length) return;
+    busy = true; const job = queue.shift(), mine = worker;
+    try {
+      const off = new OfflineAudioContext(1, Math.ceil(job.sound.length * Q.sampleRate / ctx.sampleRate), Q.sampleRate), b = off.createBuffer(1, job.sound.length, ctx.sampleRate), src = off.createBufferSource();
+      b.copyToChannel(job.sound, 0); src.buffer = b; src.connect(off.destination); src.start();
+      const sound = (await off.startRendering()).getChannelData(0);
+      if (mine === worker) worker?.postMessage({ sound, url: job.url, startToken: Q.startToken, language: S.subsLang === 'auto' ? found.get(job.url) : S.subsLang });
+    } catch (e) { console.warn(e); busy = false; }
+    paintDisplay();
+  }
+  // Collects sound until a short pause, so a line does not end in the middle of a word.
+  function sound(chunk) {
+    if (from !== S.station.url) { from = S.station.url; clear(); }
+    if (!S.subs || !ready || !live || direct || document.hidden) { if (size) clear(); return; }
+    let sum = 0; for (const v of chunk) sum += v * v;
+    const rms = Math.sqrt(sum / chunk.length), rate = ctx.sampleRate;
+    loud = Math.max(rms, loud * Q.loudKeep); quiet = rms < loud * Q.quietPart ? quiet + chunk.length : 0;
+    part.push(chunk); size += chunk.length; said = Math.max(said, hear.speech() ?? 1); // without the detector, write everything
+    if (size < Q.minSeconds * rate || size < Q.maxSeconds * rate && quiet < Q.pauseSeconds * rate) return;
+    if (said >= Q.speechFrom) {
+      const all = new Float32Array(size); let at = 0; for (const c of part) { all.set(c, at); at += c.length; }
+      queue.push({ sound: all, url: from }); behind = queue.length > Q.queue; if (behind) queue.shift();
+      next();
+    }
+    part = []; size = quiet = said = 0;
+  }
+  function show() { $('subsUnit').hidden = !S.subs; press('subsKey', S.subs); hear.wire(); paintDisplay(); }
+  $('subsKey').firstElementChild.textContent = X.key; $('subsName').textContent = X.unit; list.ariaLabel = X.key;
+  const names = new Intl.DisplayNames(['en'], { type: 'language' });
+  $('subsLang').ariaLabel = X.language; $('subsLang').append(new Option(X.auto, 'auto'), ...Q.languages.map(l => new Option(names.of(l), l))); $('subsLang').value = S.subsLang;
+  $('subsModel').ariaLabel = X.model; $('subsModel').append(...Q.models.map(m => new Option(m.label, m.id))); $('subsModel').value = S.subsModel;
+  $('subsLang').onchange = e => { S.subsLang = e.target.value; save(); };
+  $('subsModel').onchange = e => { S.subsModel = e.target.value; save(); quit(); failed = false; tries = 0; start(); paintDisplay(); };
+  $('subsKey').onclick = () => { S.subs = !S.subs; save(); failed = false; tries = 0; if (S.subs) { hear.start(); start(); } else quit(); show(); };
+  note(X.empty); addEventListener('load', show);
+  return { start, sound, text: () => failed ? X.failed : !on || !live ? X.idle : direct ? X.direct : again ? X.retry : !ready ? X.loading.replace('{mb}', mb) : behind ? X.behind : busy ? X.busy : X.ready };
 })();
 
 // ---------- tape recorder ----------
@@ -1056,7 +1179,7 @@ function paintDisplay() {
   const msg = held && Date.now() < statusUntil ? held : status, n = S.station.name, w = M.marquee.chars;
   const roll = n => { if (n.length <= w || !on) return n; const r = n + M.marquee.gap, k = shift % r.length; return (r + r).slice(k, k + w); };
   const put = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
-  put('dispName', roll(n)); put('dispHeard', hear.text());
+  put('dispName', roll(n)); put('dispHeard', hear.text()); put('subsState', subs.text());
   put('dispInfo', titles.now() ? roll(titles.now()) : [S.station.country, S.station.codec, S.station.bitrate ? S.station.bitrate + ' kbps' : ''].filter(Boolean).join('  '));
   put('dispStatus', rec && msg === status ? `${M.status.recording} ${clockText(Date.now() - rec.t0)}` : M.status[msg === 'playing' && S.station.tape ? 'tapePlaying' : msg]);
   const i = here();
