@@ -2,9 +2,10 @@
   "name": "prototype-netwave-80-tests",
   "private": true,
   "scripts": {
-    "test": "playwright test tests/netwave-80.spec.js --workers=4"
+    "test": "playwright test tests --workers=3"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.0"
+    "@playwright/test": "1.62.0",
+    "three": "0.187.0"
   }
 }

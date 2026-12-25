@@ -9,3 +9,6 @@ Run commands from the repository root.
 - The server replaces the first three stations in the page manifest with these streams.
 - The station directory is a mock in the spec.
 - The tests do not check that the built-in stations are online.
+- `netwave-80-3d.spec.js` tests the 3D view with software rendering, so it is slow.
+- The tests serve three.js from the pinned `three` package in place of the CDN.
+  Keep that version equal to the import map in the page.

@@ -390,7 +390,24 @@ Read them before writing the first line, not after debugging.
   Also show a shared toast, and open the list that holds the new item.
 - Keep light reflections on a static layer and turn only the pointer of a knob.
   A reflection that turns with the knob looks false.
+- Do not use rare Unicode symbols, such as the power sign `U+23FB`, as icons.
+  Android fonts do not have it and show an empty box.
+  Draw icons as SVG paths.
 - Playwright Chromium plays an endless local WAV stream, so stream tests need no internet.
+
+### 3D view with three.js (2026-12: `netwave-80`)
+
+- Make the 3D view a second face of the 2D controls: a 3D part clicks or turns the 2D control and reads its state.
+  Audio, storage and tests then stay in one place, and the 2D page stays as the accessible fallback.
+- Load three.js only when the user opens the view, with an import map and `import()`.
+  This also works from `file://`.
+- Set the bloom threshold above the metal highlights, or the full rack glows.
+  Check the render from the front and from the side, because flat metal reflects the room light in one of them.
+- Put a point light outside the glass area of a display, or the glass shows a bright dot.
+- Do not render when nothing moves.
+  A stopped radio then uses no GPU time.
+- Headless Chromium renders WebGL with `--use-angle=swiftshader --enable-unsafe-swiftshader`.
+  Use a small viewport, because software rendering is slow.
 
 ### Manifest-driven code
 
