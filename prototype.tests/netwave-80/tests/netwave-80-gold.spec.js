@@ -1,4 +1,4 @@
-const { test, expect, open, status, key, start, routeThree, executablePath } = require("./harness");
+const { test, expect, open, status, key, start, routeThree, executablePath, url } = require("./harness");
 
 const args = ["--autoplay-policy=no-user-gesture-required", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
 test.use({ viewport: { width: 1240, height: 1250 }, launchOptions: { ...(executablePath ? { executablePath } : {}), args } });
@@ -80,13 +80,19 @@ test("the band knob, the memories and the sound panel work, and the look stays a
   expect(errors).toEqual([]);
 });
 
-test("the 3D view opens from the gold look", async ({ page }) => {
+test("only the silver rack offers the 3D view, and a direct 3D link selects it", async ({ page }) => {
   await routeThree(page);
   const errors = await gold(page);
-  await page.locator("#open3d").click();
+  await expect(page.locator("#open3d")).toBeHidden();
+  await key(page, "Silver rack").click();
+  await expect(page.locator("#open3d")).toBeVisible();
+  await key(page, "Gold").click();
+  await page.goto(`${url()}#3d`);
+  await page.reload();
   await expect(page.locator("#stage[data-ready]")).toBeVisible({ timeout: 20000 });
   await page.locator("#close3d").click();
-  await expect(page.locator("#levels")).toBeVisible();
+  await expect(key(page, "Silver rack")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#open3d")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

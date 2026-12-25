@@ -34,7 +34,7 @@
     "recNeedsRadio": "START A STATION, THEN PRESS REC", "recDirect": "THIS STATION BLOCKS RECORDING", "noTapes": "NO TAPES - PRESS REC ON A STATION", "tapePlaying": "TAPE PLAYING", "noRecent": "NO STATIONS PLAYED YET", "lastPlayed": "YOUR LAST STATION - PRESS POWER", "tapePreset": "A TAPE CANNOT GO IN STATION MEMORY",
     "direct": "ON AIR - THIS STATION BLOCKS EQ AND METERS"
   },
-  "faces": { "default": "rack", "list": [{ "id": "rack", "label": "Silver rack" }, { "id": "gold", "label": "Gold" }], "label": "Look of the radio" },
+  "faces": { "default": "rack", "list": [{ "id": "rack", "label": "Silver rack", "has3d": true }, { "id": "gold", "label": "Gold" }], "label": "Look of the radio" },
   "gold": {
     "colors": { "plateHi": "#f3e8cc", "plate": "#dcca9f", "plateLo": "#b79f6c", "engrave": "#3d3018", "trim": "#e9c877", "dialHi": "#fff6da", "dial": "#f6dc9c", "dialLo": "#c08a3a", "needle": "#1b140a", "danger": "#b3261e", "text": "#ffd98a" },
     "bandDelayMs": 450, "needle": { "sweep": 84, "attackMs": 90, "releaseMs": 320, "peakHoldMs": 700 },
@@ -1088,14 +1088,14 @@ const gold = (() => {
   function face(id) {
     while (homes.length) { const [mark, node] = homes.pop(); mark.replaceWith(node); }
     if (id === 'gold') document.querySelectorAll('[data-from]').forEach(slot => { const node = document.querySelector(slot.dataset.from), mark = document.createComment(''); node.replaceWith(mark); slot.append(node); homes.push([mark, node]); });
-    S.face = id; $('rack').dataset.face = id; [...$('faces').children].forEach((b, i) => b.setAttribute('aria-pressed', M.faces.list[i].id === id));
+    S.face = id; $('rack').dataset.face = id; $('open3d').hidden = !M.faces.list.find(f => f.id === id).has3d; [...$('faces').children].forEach((b, i) => b.setAttribute('aria-pressed', M.faces.list[i].id === id));
   }
   const panel = () => { $('rack').classList.toggle('panel', S.panel); $('panel').setAttribute('aria-pressed', S.panel); };
   $('faces').ariaLabel = M.faces.label;
   $('faces').append(...M.faces.list.map(f => { const b = mk('button', '', f.label); b.onclick = () => { face(f.id); save(); }; return b; }));
   $('panel').onclick = () => { S.panel = !S.panel; panel(); save(); };
   face(S.face); panel();
-  return { draw };
+  return { draw, face };
 })();
 
 // ---------- 3D view: a second face for the same controls ----------
@@ -1388,7 +1388,8 @@ const stage = (() => {
   $('open3d').onclick = open; $('close3d').onclick = close;
   $('search3d').onclick = () => { $('find3d').hidden = !$('find3d').hidden; if (!$('find3d').hidden) $('q').focus(); };
   $('search').addEventListener('submit', () => { top = 0; if (running) { $('find3d').hidden = true; view(V.views.at(-1)); } });
-  if (location.hash === V.hash) addEventListener('load', open);
+  // A direct link shows the look that has a 3D model.
+  if (location.hash === V.hash) addEventListener('load', () => { if ($('open3d').hidden) gold.face(M.faces.list.find(f => f.has3d).id); open(); });
   // Read-only facts for tests: where a control is on the screen, and what it is.
   const locate = test => { const m = hits.find(h => test(h.userData)); if (!m) return null; const p = m.getWorldPosition(new T.Vector3()).project(camera), b = canvas.getBoundingClientRect(); return { x: b.left + (p.x + 1) / 2 * b.width, y: b.top + (1 - p.y) / 2 * b.height }; };
   return { open, close, locate, idle: () => !fly };
