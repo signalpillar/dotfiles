@@ -14,7 +14,7 @@
   },
   "text": {
     "brand": "NETWAVE", "title": "Netwave 80",
-    "intro": "An internet radio in a 1980s Hi-Fi rack. Press POWER on the tuner to start. Sign in at the top to keep your station memories and last stations on all your devices.",
+    "intro": "An internet radio with two looks: a 1980s Hi-Fi rack, and a gold amplifier with needle meters. Press POWER to start. Sign in at the top to keep your station memories and last stations on all your devices.",
     "keys": "Keys: Space = play or stop, Left and Right = tune, Up and Down = volume, 1 to 6 = station memory, R = record. Double-click a knob or a fader to reset it.",
     "credit": "Station search uses the community directory", "creditLink": "radio-browser.info",
     "timerName": "Audio digital timer NT-54", "tunerName": "Internet synthesized tuner NX-95", "eqName": "Graphic equalizer NG-95",
@@ -34,6 +34,26 @@
     "recNeedsRadio": "START A STATION, THEN PRESS REC", "recDirect": "THIS STATION BLOCKS RECORDING", "noTapes": "NO TAPES - PRESS REC ON A STATION", "tapePlaying": "TAPE PLAYING", "noRecent": "NO STATIONS PLAYED YET", "lastPlayed": "YOUR LAST STATION - PRESS POWER", "tapePreset": "A TAPE CANNOT GO IN STATION MEMORY",
     "direct": "ON AIR - THIS STATION BLOCKS EQ AND METERS"
   },
+  "faces": { "default": "rack", "list": [{ "id": "rack", "label": "Silver rack" }, { "id": "gold", "label": "Gold" }], "label": "Look of the radio" },
+  "gold": {
+    "colors": { "plateHi": "#f3e8cc", "plate": "#dcca9f", "plateLo": "#b79f6c", "engrave": "#3d3018", "trim": "#e9c877", "dialHi": "#fff6da", "dial": "#f6dc9c", "dialLo": "#c08a3a", "needle": "#1b140a", "danger": "#b3261e", "text": "#ffd98a" },
+    "bandDelayMs": 450, "needle": { "sweep": 84, "attackMs": 90, "releaseMs": 320, "peakHoldMs": 700 },
+    "analysis": { "fftSize": 4096, "smoothing": 0.35, "windowGainDb": 8.2, "floorDb": -90, "split": 1.6 },
+    "geometry": { "width": 200, "height": 112, "x": 100, "y": 158, "radius": 112, "tick": 8, "minorTick": 5, "text": 17, "minor": 4 },
+    "levels": [
+      { "id": "left", "label": "Left", "source": "level", "channel": 0, "unit": "dB", "marks": [[-50, "50"], [-40, "40"], [-30, "30"], [-20, "20"], [-10, "10"], [-5, "5"], [0, "0"]], "dangerFrom": -5 },
+      { "id": "right", "label": "Right", "source": "level", "channel": 1, "unit": "dB", "marks": [[-50, "50"], [-40, "40"], [-30, "30"], [-20, "20"], [-10, "10"], [-5, "5"], [0, "0"]], "dangerFrom": -5 }
+    ],
+    "small": [
+      { "id": "bass", "label": "Bass", "source": "tone", "hz": [20, 250], "unit": "dB", "marks": [[-50, "50"], [-30, "30"], [-20, "20"], [-10, "10"], [0, "0"]], "dangerFrom": -5 },
+      { "id": "middle", "label": "Middle", "source": "tone", "hz": [250, 4000], "unit": "dB", "marks": [[-50, "50"], [-30, "30"], [-20, "20"], [-10, "10"], [0, "0"]], "dangerFrom": -5 },
+      { "id": "treble", "label": "Treble", "source": "tone", "hz": [4000, 18000], "unit": "dB", "marks": [[-70, "70"], [-50, "50"], [-40, "40"], [-30, "30"], [-15, "15"]], "dangerFrom": -20 },
+      { "id": "width", "label": "Stereo width", "source": "width", "unit": "%", "marks": [[0, "0"], [25, "25"], [50, "50"], [75, "75"], [100, "100"]] },
+      { "id": "buffer", "label": "Stream buffer", "source": "buffer", "unit": "s", "marks": [[0, "0"], [5, "5"], [10, "10"], [20, "20"], [30, "30"]], "dangerTo": 5 }
+    ],
+    "spectrum": { "label": "Spectrum (Hz)", "minDb": -65, "maxDb": -5, "releaseDbPerSecond": 45 },
+    "text": { "ampName": "Stereo control amplifier NA-1000", "meterName": "Level meter unit NM-7", "band": "Band", "panel": "Sound panel", "peak": "Peak" }
+  },
   "links": { "directory": "https://www.radio-browser.info/" },
   "icons": {
     "power": { "line": "M12 3v9M7.05 6.3a8 8 0 1 0 9.9 0" }, "down": { "line": "M15 5l-7 7 7 7" }, "up": { "line": "M9 5l7 7-7 7" },
@@ -48,12 +68,13 @@
   },
   "sync": { "memoryId": "key-", "deviceKey": "netwave80.device", "movedKey": "netwave80.moved", "recentLimit": 30, "replayMinutes": 10 },
   "storageKey": "netwave80.v1",
-  "defaults": { "volume": 5, "bass": 0, "treble": 0, "balance": 0, "loudness": false, "static": true, "eqOn": true, "link": true, "band": "house", "index": 0, "presets": [0, 4, 5, 8, 9, 12] },
+  "defaults": { "volume": 5, "bass": 0, "treble": 0, "balance": 0, "loudness": false, "panel": false, "static": true, "eqOn": true, "link": true, "band": "house", "index": 0, "presets": [0, 4, 5, 8, 9, 12] },
   "knobs": {
     "volume": { "min": 0, "max": 10, "step": 0.2, "sweep": 270 },
     "bass": { "min": -10, "max": 10, "step": 1, "sweep": 270 },
     "treble": { "min": -10, "max": 10, "step": 1, "sweep": 270 },
-    "balance": { "min": -10, "max": 10, "step": 1, "sweep": 270 }
+    "balance": { "min": -10, "max": 10, "step": 1, "sweep": 270 },
+    "band": { "min": 0, "max": 9, "step": 1, "sweep": 270 }
   },
   "dragPixels": 180,
   "eq": { "bands": [60, 150, 400, 1000, 2400, 6000, 15000], "names": ["60", "150", "400", "1k", "2.4k", "6k", "15k"], "min": -10, "max": 10, "step": 1, "q": 1.1, "scale": [10, 5, 0, -5, -10] },
@@ -358,6 +379,94 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
 @media(max-width:600px){.rack{padding:10px 5px;background:#070707}.unit{padding:12px 10px}.screw{display:none}.dial{width:92px;height:92px}.dial.big{width:180px;height:180px}.dial>.knob:not(.big){width:66px;height:66px}}
 @media(prefers-reduced-motion:reduce){.key::after,.pad{transition:none}#rec[aria-pressed=true] big{animation:none}}
 </style>
+<style>
+/* ---- gold face: a second layout for the same controls ---- */
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+#faces{display:flex;border:1px solid var(--rule);border-radius:8px;background:var(--paper);overflow:hidden}
+#faces button{min-height:44px;padding:0 14px;border:0;background:none;cursor:pointer;font-weight:600}
+#faces button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#faces button:focus-visible{outline-offset:-3px}
+.gold{display:none}
+[data-face=gold] .gold{display:grid}
+[data-face=gold]>:is(.timer,.tuner,.amp),[data-face=gold] .tape,[data-face=gold]:not(.panel) .eq,[data-face=gold]:not(.panel) .sub{display:none}
+[data-face=gold]{--green:var(--g-text)}
+[data-face=gold] .unit{color:var(--g-engrave);padding:20px 38px;background-blend-mode:normal,soft-light,soft-light,normal;
+  background:linear-gradient(#ffffff66,transparent 5%,transparent 93%,#5a430f40),radial-gradient(50% 170% at var(--lx) 20%,#ffffffb0,#ffffff1c 60%,transparent 85%),var(--brush) 0 0/700px 260px,linear-gradient(90deg,var(--g-plateLo),var(--g-plateHi) 22%,var(--g-plate) 62%,var(--g-plateLo));
+  box-shadow:inset 0 1px 0 #fffbe9,inset 1px 0 0 #fff8,inset 0 -1px 0 #4a360c,inset 0 -4px 5px -3px #4a360c80,0 3px 3px #000,0 7px 9px #000}
+[data-face=gold] .screw{background:linear-gradient(var(--r),transparent 43%,#3a2a08 43% 57%,transparent 57%),radial-gradient(circle at 42% 26%,#fffbe6,#d9bd77 42%,#6f5522 90%)}
+[data-face=gold] .inlay{background:none;box-shadow:none;color:inherit;padding:0}
+[data-face=gold] .inlay .name{text-shadow:0 1px 0 #ffffff80}
+.gold .name b,[data-face=gold] .name b{font:600 20px/1.1 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:.16em}
+.front{grid-template-columns:176px minmax(0,1fr) 176px;gap:18px 22px}
+.front>.name,.front>.strip,.front>.sub{grid-column:1/-1}
+.front>.name{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.turn{display:grid;gap:8px;align-content:center;justify-items:center;text-align:center}
+.turn .vol{display:contents}
+.turn[data-from]::after{content:"\a0";font-size:15px} /* keeps both knobs at one height */
+[data-face=gold] .eq.live .slot i{box-shadow:0 0 0 1px #3a2908,0 8px 7px #3a2908a0}
+[data-face=gold] .lamp:not(.on) i{background:linear-gradient(#fff3,transparent 45%),#2a1d08}
+#bandNow{font-weight:700;font-size:15px}
+[data-face=gold] .dial.big{width:168px;height:168px}
+[data-face=gold] .knob.big{width:132px;height:132px}
+[data-face=gold] .knob{background:radial-gradient(circle,transparent 62%,#3a290880 70%),linear-gradient(#fff8,transparent 40%,#3a2908b0),repeating-conic-gradient(#7a6028 0 2deg,#e6cf94 2deg 4deg);
+  box-shadow:0 0 0 1px #4a360c,0 0 0 4px var(--g-trim),0 0 0 5px #6f5522,0 12px 13px #3a2908a0,0 24px 24px #3a290860}
+[data-face=gold] .knob::before{background:radial-gradient(circle,transparent 0 60%,#4a360c40 70%),repeating-radial-gradient(circle,#0000000d 0 1px,#ffffff12 1px 2px),conic-gradient(from -14deg,#fffaf0,#ecdcb2 18deg,#ae9355 62deg,#957a3d 95deg,#cbb47a 135deg,#fbf0cf 180deg,#c1a767 222deg,#92773a 265deg,#ab9052 300deg,#efdfb4 340deg,#fffaf0)}
+.window{position:relative;border-radius:5px;padding:16px;background:linear-gradient(#17120a,#060402 60%);color:var(--g-text);
+  box-shadow:inset 0 0 0 1px #000,inset 0 5px 14px #000,0 0 0 3px var(--g-trim),0 0 0 4px #6f5522,0 6px 0 0 #fff6,0 0 34px 2px rgb(255 205 110/calc(.4*var(--lit,1)))}
+.window::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,transparent 12%,#ffffff14 12.4%,#ffffff08 31%,transparent 31.4%),linear-gradient(#ffffff1c,transparent 20%)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.needle{position:relative;margin:0;border-radius:4px;overflow:hidden;background:radial-gradient(95% 120% at 50% 108%,var(--g-dialHi),var(--g-dial) 55%,var(--g-dialLo));box-shadow:inset 0 0 0 1px #000,inset 0 4px 12px #5a3a0a99;transition:filter .5s}
+.off .needle{filter:brightness(.3) saturate(.7)}
+.needle svg{display:block;width:100%;height:auto}
+.needle text{font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--g-needle);text-anchor:middle}
+.needle .title{font-size:12px}
+.needle .bad{fill:var(--g-danger)}
+.needle path{fill:none;stroke:var(--g-needle);stroke-width:1.2}
+.needle path.bad{fill:none;stroke:var(--g-danger);stroke-width:4}
+.needle .hand{stroke:var(--g-needle);stroke-width:1.5;transform-origin:var(--px) var(--py);transform:rotate(var(--a,-42deg));filter:drop-shadow(2px 2px 1px #5a3a0a80)}
+.needle .peak{fill:#5a1a12}.needle .peak.on{fill:#ff3b28;filter:drop-shadow(0 0 4px #ff3b28)}
+.strip2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}
+.strip2 .dot.amber{color:var(--g-text);opacity:.85}
+.strip2 .lamps{color:var(--g-text)}
+.strip{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;justify-content:space-between}
+.strip .updown{gap:10px}
+.strip #power{height:auto}
+/* small round keys and dark engraved print */
+[data-face=gold] .key::after{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 42% 28%,#fffbe9,#e3cb8e 45%,#94783a);box-shadow:0 0 0 2px #4a360c,0 1px 0 3px #fff8,0 6px 6px #3a2908a0}
+[data-face=gold] .key[aria-pressed=true]::after,[data-face=gold] .key:active::after{filter:none;background:radial-gradient(circle,#fff,#ffcf6b 45%,#c98a1e);box-shadow:0 0 0 2px #4a360c,0 1px 0 3px #fff8,0 0 14px 3px #ffc24d}
+[data-face=gold] .key[aria-pressed=true] span{border-color:currentColor;color:inherit;background:none;text-shadow:none;box-shadow:none;font-weight:700}
+[data-face=gold] .pad{color:var(--g-engrave);padding:8px 14px;background:linear-gradient(#fff9,transparent 3px),linear-gradient(#f6ebcd,#cdb67d);box-shadow:0 0 0 1px #4a360c,0 1px 0 2px #fff8,0 5px 6px #3a290890}
+[data-face=gold] .pad:active{box-shadow:0 0 0 1px #4a360c,inset 0 3px 5px #3a290890}
+[data-face=gold] .pad[aria-pressed=true]{text-shadow:none;background:linear-gradient(#fff3cd,#ffc95c);box-shadow:0 0 0 1px #4a360c,0 0 16px #ffc24db0}
+[data-face=gold] #rec[aria-pressed=true]{background:linear-gradient(#ffd9d0,#ff8d7a);box-shadow:0 0 0 1px #4a360c,0 0 16px #ff4a3ab0}
+[data-face=gold] #rec big{color:var(--g-danger)}
+.sub{display:flex;flex-wrap:wrap;gap:16px 26px;justify-content:space-between;align-items:end;border-top:1px solid #4a360c66;padding-top:14px}
+[data-face=gold] .sub .knobs{border:0;padding:0;gap:18px}
+[data-face=gold] .fader,[data-face=gold] .eq .lab{color:var(--g-engrave)}
+[data-face=gold] .slot{background:linear-gradient(90deg,transparent calc(50% - 7px),#1b1204 calc(50% - 7px) calc(50% + 6px),#fffc calc(50% + 6px) calc(50% + 7px),transparent calc(50% + 7px)),repeating-linear-gradient(#4a360c 0 1px,transparent 1px 10%) 50% 0/70% calc(100% + 1px) no-repeat}
+[data-face=gold] .slot i{background:linear-gradient(#fffbe9,#ead9a9 14%,#b99c59 38%,#3a2908 41%,var(--on,#6f5522) 44% 56%,#3a2908 59%,#ecd9a5 62%,#a88c4c 88%,#6f5522)}
+.dials{gap:14px}
+.dials .window{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;border-radius:4px;background:#0a0703;padding:8px 8px 5px;font-size:12px;text-align:center;grid-template-rows:auto 1fr auto;box-shadow:inset 0 0 0 1px #000}
+.bars b{grid-column:1/-1;font-weight:600}
+.bars i{position:relative;min-height:54px;background:repeating-linear-gradient(0deg,#0a0703 0 2px,transparent 2px 7px),linear-gradient(0deg,#ffb84a22,#ff5a3a22);overflow:hidden}
+.bars i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0a0703 0 2px,transparent 2px 7px),linear-gradient(0deg,#ffd98a 0 60%,#ffb02e 60% 85%,#ff4a3a 85%);clip-path:inset(calc(100% - var(--v,0)*1%) 0 0 0)}
+[data-face=gold] .deck{grid-template-columns:128px minmax(0,1fr)}
+[data-face=gold] .deck .glass,[data-face=gold] #list,[data-face=gold] :is(form input,form select){background:linear-gradient(#17120a,#060402)}
+[data-face=gold] .deck .glass{box-shadow:inset 0 0 0 1px #000,0 0 0 2px var(--g-trim),0 0 0 3px #6f5522}
+[data-face=gold] #list{box-shadow:inset 0 4px 9px #000,0 0 0 2px var(--g-trim),0 0 0 3px #6f5522}
+[data-face=gold] #list button{color:#e9dcbd}
+[data-face=gold] #list [aria-current=true]{color:var(--g-text);background:#ffc24d24;text-shadow:none}
+[data-face=gold] .seg{filter:drop-shadow(0 0 5px #ffb02e90)}[data-face=gold] .seg .o{fill:var(--g-text)}[data-face=gold] .seg .x{fill:#ffc24d12}
+@media(max-width:900px){.front{grid-template-columns:1fr 1fr}.front>.window{grid-column:1/-1;grid-row:2}[data-face=gold] .lib{grid-column:auto}}
+@media(max-width:600px){
+  [data-face=gold] .unit{padding:14px 10px}.window{padding:9px}.pair{gap:7px}.strip2{grid-template-columns:minmax(0,1fr)}
+  [data-face=gold] .dial.big{width:150px;height:150px}[data-face=gold] .knob.big{width:116px;height:116px}
+  .dials .window{grid-template-columns:1fr 1fr;gap:7px}.front>.strip{justify-content:center}
+  [data-face=gold] .deck{grid-template-columns:minmax(0,1fr)}
+  .strip #presets{gap:0;flex-wrap:nowrap}.bars{white-space:nowrap}.bars i{min-height:30px}.bars span:nth-of-type(even){visibility:hidden}
+}
+</style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }
 </script>
@@ -371,27 +480,40 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
 <body>
 <main>
   <div class="head"><div><h1 data-t="title"></h1>
-  <p data-t="intro"></p></div><button class="soft" id="open3d"></button></div>
+  <p data-t="intro"></p></div><div class="choices"><div id="faces" role="group"></div><button class="soft" id="open3d"></button></div></div>
   <div class="rack off" id="rack">
+    <!-- Gold face. A data-from element borrows a control of the silver rack while the gold face shows. -->
+    <section class="unit gold front">
+      <div class="name"><b data-t="brand"></b><span data-g="ampName"></span></div>
+      <div class="turn"><span class="lab" data-g="band"></span><div class="knob big" data-k="band"><i></i></div><span id="bandNow"></span></div>
+      <div class="window"><div class="pair" id="levels"></div><div class="strip2"><div data-from="#info"></div><div data-from="#tunerLamps"></div></div></div>
+      <div class="turn" data-from="#volume"></div>
+      <div class="strip"><div data-from="#power"></div><div data-from="#calls"></div><div data-from="#updown"></div><div class="row"><span data-from="#mute"></span><button class="key" id="panel"><span data-g="panel"></span></button></div></div>
+      <div class="sub"><div data-from="#tone"></div><div class="row"><span data-from="#loudness"></span><span data-from="#static"></span></div><div data-from="#sleepGroup"></div></div>
+    </section>
+    <section class="unit gold dials">
+      <div class="name"><b data-t="brand"></b><span data-g="meterName"></span></div>
+      <div class="window" id="smalls"></div>
+    </section>
     <section class="unit timer">
       <div class="name"><b data-t="brand"></b><span data-t="timerName"></span></div>
       <div class="glass"><div class="lamps"><span class="lamp" id="lAir"><i></i><span data-t="onAir"></span></span><span class="lamp" id="lSleep"><i></i><span data-t="sleepLed"></span></span></div><div id="clock"></div></div>
-      <div class="group"><span class="lab" data-t="sleep"></span><div class="row" id="sleep"></div></div>
+      <div class="group" id="sleepGroup"><span class="lab" data-t="sleep"></span><div class="row" id="sleep"></div></div>
     </section>
     <section class="unit tuner">
       <button class="pad powerpad" id="power" aria-pressed="false"><span data-t="power"></span><big data-icon="power"></big></button>
       <div class="inlay">
         <div class="top">
-          <div class="lamps"><span class="lamp" id="lTuned"><i></i><span data-t="tuned"></span></span><span class="lamp" id="lDirect"><i></i><span data-t="direct"></span></span><span class="lamp" id="lMem"><i></i><span data-t="memoryLed"></span></span></div>
-          <div class="glass"><div id="channel"></div><div><div class="dot" id="dispName"></div><div class="dot" id="dispInfo"></div><div class="dot amber" id="dispStatus" role="status"></div></div></div>
+          <div class="lamps" id="tunerLamps"><span class="lamp" id="lTuned"><i></i><span data-t="tuned"></span></span><span class="lamp" id="lDirect"><i></i><span data-t="direct"></span></span><span class="lamp" id="lMem"><i></i><span data-t="memoryLed"></span></span></div>
+          <div class="glass"><div id="channel"></div><div id="info"><div class="dot" id="dispName"></div><div class="dot" id="dispInfo"></div><div class="dot amber" id="dispStatus" role="status"></div></div></div>
         </div>
         <div class="keys">
           <div class="group"><span class="lab" data-t="function"></span><div class="row" id="bands"></div></div>
-          <div class="group"><span class="lab" data-t="stationCall"></span><div class="row" id="presets"></div></div>
+          <div class="group" id="calls"><span class="lab" data-t="stationCall"></span><div class="row" id="presets"></div></div>
           <div class="name" style="align-self:end"><b data-t="brand"></b><span data-t="tunerName"></span></div>
         </div>
       </div>
-      <div class="updown"><button class="pad" id="down"><span data-t="down"></span><big data-icon="down"></big></button><button class="pad" id="up"><span data-t="up"></span><big data-icon="up"></big></button></div>
+      <div class="updown" id="updown"><button class="pad" id="down"><span data-t="down"></span><big data-icon="down"></big></button><button class="pad" id="up"><span data-t="up"></span><big data-icon="up"></big></button></div>
     </section>
     <section class="unit eq" id="eqUnit">
       <div class="inlay">
@@ -405,10 +527,10 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
       <div class="inlay">
         <div class="row" style="justify-content:space-between"><div class="name"><b data-t="brand"></b><span data-t="ampName"></span></div>
           <div class="row"><button class="key" id="loudness"><span data-t="loudness"></span></button><button class="key" id="static"><span data-t="static"></span></button><button class="key" id="mute"><span data-t="mute"></span></button></div></div>
-        <div class="knobs"><div><span class="lab" data-t="bass"></span><div class="knob" data-k="bass"><i></i></div></div><div><span class="lab" data-t="treble"></span><div class="knob" data-k="treble"><i></i></div></div><div><span class="lab" data-t="balance"></span><div class="knob" data-k="balance"><i></i></div></div></div>
+        <div class="knobs" id="tone"><div><span class="lab" data-t="bass"></span><div class="knob" data-k="bass"><i></i></div></div><div><span class="lab" data-t="treble"></span><div class="knob" data-k="treble"><i></i></div></div><div><span class="lab" data-t="balance"></span><div class="knob" data-k="balance"><i></i></div></div></div>
       </div>
       <div class="meter" id="meter"></div>
-      <div class="vol"><span class="lab" data-t="volume"></span><div class="knob big" data-k="volume"><i></i></div></div>
+      <div class="vol" id="volume"><span class="lab" data-t="volume"></span><div class="knob big" data-k="volume"><i></i></div></div>
     </section>
     <section class="unit deck">
       <div class="tape" id="tape">
@@ -445,6 +567,8 @@ for (const [k, v] of Object.entries(M.theme)) document.documentElement.style.set
 document.querySelectorAll('[data-t]').forEach(e => { e.textContent = M.text[e.dataset.t]; });
 // Icons are drawn paths. Some phone fonts do not have the power sign.
 document.querySelectorAll('[data-icon]').forEach(e => { const i = M.icons[e.dataset.icon]; e.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i.line || i.fill}" ${i.line ? 'stroke' : 'fill'}="currentColor"/></svg>`; });
+document.querySelectorAll('[data-g]').forEach(e => { e.textContent = M.gold.text[e.dataset.g]; });
+for (const [k, v] of Object.entries(M.gold.colors)) document.documentElement.style.setProperty('--g-' + k, v);
 document.title = M.text.title;
 $('credit').href = M.links.directory;
 $('q').placeholder = M.text.searchHint; $('q').ariaLabel = M.text.searchHint; $('cc').ariaLabel = M.text.country;
@@ -502,7 +626,7 @@ const surfaces = {}; // the 3D view uses the same textures
 
 // ---------- state ----------
 const flatEq = () => ({ L: M.eq.bands.map(() => 0), R: M.eq.bands.map(() => 0) });
-const S = { ...M.defaults, eq: flatEq(), presets: M.defaults.presets.map(i => M.stations[i]), station: M.stations[M.defaults.index] };
+const S = { ...M.defaults, face: M.faces.default, eq: flatEq(), presets: M.defaults.presets.map(i => M.stations[i]), station: M.stations[M.defaults.index] };
 // Keep only stored values that the manifest allows.
 let hadPresets = false;
 const isStation = s => s && typeof s.name === 'string' && /^https?:/i.test(s.url);
@@ -515,6 +639,7 @@ try {
   if (isStation(saved.station)) S.station = saved.station;
   hadPresets = Array.isArray(saved.presets);
   if (M.bands.some(b => b.id === saved.band)) S.band = saved.band;
+  if (M.faces.list.some(f => f.id === saved.face)) S.face = saved.face;
 } catch (e) { /* storage is optional */ }
 const save = () => { try { localStorage.setItem(M.storageKey, JSON.stringify({ ...S, station: S.station.tape ? radio : S.station })); } catch (e) { /* storage is optional */ } };
 let radio = S.station; // the last radio station; a tape is never saved as the station
@@ -547,7 +672,8 @@ function buildGraph() {
   const gain = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
   const meter = () => { const n = ctx.createAnalyser(); n.fftSize = A.fftSize; return n; };
   const chain = (...n) => { n.reduce((a, b) => { a.connect(b); return b; }); };
-  G = { input: gain(1), tap: meter(), split: ctx.createChannelSplitter(2), merge: ctx.createChannelMerger(2), L: [], R: [], bal: {}, volume: gain(0), noise: gain(0), mL: meter(), mR: meter() };
+  G = { input: gain(1), tap: meter(), split: ctx.createChannelSplitter(2), merge: ctx.createChannelMerger(2), L: [], R: [], bal: {}, volume: gain(0), noise: gain(0), mL: meter(), mR: meter(), tone: meter() };
+  G.tone.fftSize = M.gold.analysis.fftSize; G.tone.smoothingTimeConstant = M.gold.analysis.smoothing;
   G.input.channelCount = 2; G.input.channelCountMode = 'explicit';
   G.input.connect(G.tap); G.input.connect(G.split);
   ['L', 'R'].forEach((c, i) => {
@@ -561,6 +687,7 @@ function buildGraph() {
   const lim = ctx.createDynamicsCompressor();
   for (const [k, v] of Object.entries(A.limiter)) lim[k].value = v;
   chain(G.merge, G.bass, G.treble, G.loLow, G.loHigh, G.volume, lim, ctx.destination);
+  G.loHigh.connect(G.tone); // after the tone controls and before the volume
   const out = ctx.createChannelSplitter(2);
   lim.connect(out); out.connect(G.mL, 0); out.connect(G.mR, 1);
   const buf = ctx.createBuffer(1, ctx.sampleRate * A.noiseSeconds, ctx.sampleRate), d = buf.getChannelData(0);
@@ -773,6 +900,7 @@ async function load(params) {
   paintList(); paint();
 }
 function band(id) {
+  clearTimeout(bandTimer);
   const b = M.bands.find(x => x.id === id) || M.bands[0];
   S.band = b.id; save(); paintBands();
   if (b.id === M.bands[0].id) { bandReq++; dial = M.stations; flash(''); paintList(); paint(); }
@@ -825,7 +953,8 @@ function paintList() {
 }
 const key = (label, fn) => { const b = mk('button', 'key'); b.append(mk('span', '', label)); b.onclick = fn; b.setAttribute('aria-pressed', false); return b; };
 $('bands').append(...M.bands.map(b => key(b.label, () => band(b.id))));
-const paintBands = () => [...$('bands').children].forEach((b, i) => b.setAttribute('aria-pressed', M.bands[i].id === S.band));
+let paintBandKnob = () => {};
+const paintBands = () => { [...$('bands').children].forEach((b, i) => b.setAttribute('aria-pressed', M.bands[i].id === S.band)); paintBandKnob(); };
 function preset(i) {
   if (!S.presets[i]) return;
   if (storing && S.station.tape) { storing = false; flash('tapePreset'); paint(); }
@@ -861,8 +990,17 @@ function control(node, r, label, get, set, reset, look, slot) {
   return put;
 }
 const repaint = [], turn = {}, faderPut = { L: [], R: [] };
+// The band selector turns through the bands. It loads a band only after the knob rests.
+let bandTimer;
+const bandIndex = () => Math.max(0, M.bands.findIndex(b => b.id === S.band));
 document.querySelectorAll('.knob').forEach(k => {
   const n = k.dataset.k, r = M.knobs[n];
+  if (n === 'band') {
+    r.max = M.bands.length - 1;
+    paintBandKnob = () => { const b = M.bands[bandIndex()], name = S.band ? b.label : M.text.search; k.style.setProperty('--a', (bandIndex() / r.max - 0.5) * r.sweep + 'deg'); k.setAttribute('aria-valuenow', bandIndex()); k.setAttribute('aria-valuetext', name); $('bandNow').textContent = name; };
+    control(k, r, M.gold.text.band, bandIndex, v => { if (S.band && v === bandIndex()) return; S.band = M.bands[v].id; paintBands(); clearTimeout(bandTimer); bandTimer = setTimeout(() => band(S.band), M.gold.bandDelayMs); }, 0, () => {});
+    return paintBandKnob();
+  }
   turn[n] = control(k, r, M.text[n], () => S[n], v => { S[n] = v; }, M.defaults[n], p => k.style.setProperty('--a', (p - 0.5) * r.sweep + 'deg'));
 });
 for (const c of ['L', 'R']) M.eq.names.forEach((name, i) => {
@@ -884,6 +1022,7 @@ function frame() {
     M.meter.levels.forEach((l, i) => leds[i][c].classList.toggle('on', shown[c] >= l));
   });
   $('meter').style.setProperty('--glow', Math.max(0, 1 - Math.max(...shown) / M.finish.glowFloorDb).toFixed(2));
+  if (S.face === 'gold' && !document.hidden) gold.draw();
   // Some browsers give a silent graph for live streams. Then use the direct path.
   if (live && !direct && ctx.state === 'running') {
     if (peak(G.tap) > A.silencePeak) quietSince = 0;
@@ -891,6 +1030,73 @@ function frame() {
     else if (Date.now() - quietSince > A.silenceMs) { quietSince = 0; connect(true, 0); }
   }
 }
+
+// ---------- gold face: needle meters and the second layout ----------
+const gold = (() => {
+  const Q = M.gold, g = Q.geometry, N = Q.needle, NS = 'http://www.w3.org/2000/svg', homes = [];
+  const svg = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+  const at = (pos, rad) => { const a = (pos - 0.5) * N.sweep * Math.PI / 180; return [g.x + Math.sin(a) * rad, g.y - Math.cos(a) * rad].map(v => v.toFixed(1)); };
+  const arc = (a, b, rad) => `M${at(a, rad)}A${rad} ${rad} 0 0 1 ${at(b, rad)}`;
+  // The marks have equal distances. A value between two marks moves in proportion.
+  const place = (marks, v) => {
+    const n = marks.length - 1; if (!(v > marks[0][0])) return 0;
+    for (let i = 0; i < n; i++) if (v <= marks[i + 1][0]) return (i + (v - marks[i][0]) / (marks[i + 1][0] - marks[i][0])) / n;
+    return 1;
+  };
+  function dial(m) {
+    const fig = mk('figure', 'needle'), s = svg('svg', { viewBox: `0 0 ${g.width} ${g.height}`, role: 'img', 'aria-label': m.label }), n = m.marks.length - 1;
+    fig.dataset.meter = m.id; s.append(svg('path', { d: arc(0, 1, g.radius) }));
+    const from = m.dangerFrom != null ? place(m.marks, m.dangerFrom) : m.dangerTo != null ? 0 : null;
+    if (from !== null) s.append(svg('path', { class: 'bad', d: arc(from, m.dangerTo != null ? place(m.marks, m.dangerTo) : 1, g.radius - 3) }));
+    let d = ''; for (let i = 0; i <= n * g.minor; i++) d += `M${at(i / n / g.minor, g.radius)}L${at(i / n / g.minor, g.radius + (i % g.minor ? g.minorTick : g.tick))}`;
+    s.append(svg('path', { d }));
+    m.marks.forEach(([v, t], i) => { const [x, y] = at(i / n, g.radius + g.text); s.append(svg('text', { x, y: +y + 4, class: m.dangerFrom != null && v >= m.dangerFrom ? 'bad' : '' }, t)); });
+    s.append(svg('text', { x: g.x, y: g.height - 26, class: 'title' }, m.label), svg('text', { x: g.x, y: g.height - 12 }, m.unit));
+    const hand = svg('path', { class: 'hand', d: `M${g.x} ${g.y}L${at(0.5, g.radius + 5)}` }); s.append(hand);
+    s.style.cssText = `--px:${g.x}px;--py:${g.y}px`;
+    let lampEl; if (m.source === 'level') { lampEl = svg('circle', { cx: g.width - 14, cy: g.height - 16, r: 4.5, class: 'peak' }); s.append(lampEl, svg('text', { x: g.width - 36, y: g.height - 12 }, Q.text.peak)); }
+    fig.append(s); return { m, fig, hand, lampEl, pos: 0, peakAt: 0 };
+  }
+  const meters = [...Q.levels, ...Q.small].map(dial);
+  $('levels').append(...meters.slice(0, Q.levels.length).map(d => d.fig));
+  const bars = mk('div', 'bars'), columns = M.eq.names.map(() => mk('i')), heights = M.eq.names.map(() => Q.spectrum.minDb);
+  bars.append(mk('b', '', Q.spectrum.label), ...columns, ...M.eq.names.map(n => mk('span', '', n)));
+  $('smalls').append(...meters.slice(Q.levels.length).map(d => d.fig), bars);
+
+  const other = new Float32Array(A.fftSize); let spectrum, last = 0;
+  // The level in decibels of all sound between two frequencies.
+  const power = ([lo, hi]) => { const hz = ctx.sampleRate / G.tone.fftSize; let sum = 0; for (let i = Math.max(1, Math.round(lo / hz)); i < Math.min(spectrum.length, Math.round(hi / hz)); i++) sum += 10 ** (spectrum[i] / 10); return sum ? 10 * Math.log10(sum) + Q.analysis.windowGainDb : Q.analysis.floorDb; };
+  const read = {
+    level: m => 20 * Math.log10(peak(m.channel ? G.mR : G.mL) || 1e-6),
+    tone: m => power(m.hz),
+    width: () => { G.mL.getFloatTimeDomainData(samples); G.mR.getFloatTimeDomainData(other); let mid = 0, side = 0; for (let i = 0; i < other.length; i++) { mid += (samples[i] + other[i]) ** 2; side += (samples[i] - other[i]) ** 2; } mid = Math.sqrt(mid); side = Math.sqrt(side); return mid + side > 1e-3 ? 100 * side / (mid + side) : 0; }
+  };
+  const buffered = () => { if (!el || !live) return 0; const b = el.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - el.currentTime) : 0; };
+  function draw() {
+    const now = performance.now(), dt = Math.min(200, now - last), sound = ctx && on && live && !direct; last = now;
+    if (sound) { spectrum ??= new Float32Array(G.tone.frequencyBinCount); G.tone.getFloatFrequencyData(spectrum); }
+    for (const d of meters) {
+      const v = d.m.source === 'buffer' ? buffered() : sound ? read[d.m.source](d.m) : -Infinity, to = place(d.m.marks, v);
+      d.pos += (to - d.pos) * (1 - Math.exp(-dt / (to > d.pos ? N.attackMs : N.releaseMs)));
+      d.hand.style.setProperty('--a', ((d.pos - 0.5) * N.sweep).toFixed(2) + 'deg'); d.fig.dataset.pos = d.pos.toFixed(3);
+      if (d.lampEl) { if (v >= d.m.dangerFrom) d.peakAt = now; d.lampEl.classList.toggle('on', d.peakAt > 0 && now - d.peakAt < N.peakHoldMs); }
+    }
+    const P = Q.spectrum, w = Q.analysis.split;
+    columns.forEach((c, i) => { const f = M.eq.bands[i], v = sound ? power([f / w, f * w]) : P.minDb; heights[i] = Math.max(v, heights[i] - P.releaseDbPerSecond * dt / 1000, P.minDb); c.style.setProperty('--v', (Math.min(1, (heights[i] - P.minDb) / (P.maxDb - P.minDb)) * 100).toFixed(1)); });
+  }
+  // Each control exists one time. The gold face borrows it, and a comment keeps its place in the silver rack.
+  function face(id) {
+    while (homes.length) { const [mark, node] = homes.pop(); mark.replaceWith(node); }
+    if (id === 'gold') document.querySelectorAll('[data-from]').forEach(slot => { const node = document.querySelector(slot.dataset.from), mark = document.createComment(''); node.replaceWith(mark); slot.append(node); homes.push([mark, node]); });
+    S.face = id; $('rack').dataset.face = id; [...$('faces').children].forEach((b, i) => b.setAttribute('aria-pressed', M.faces.list[i].id === id));
+  }
+  const panel = () => { $('rack').classList.toggle('panel', S.panel); $('panel').setAttribute('aria-pressed', S.panel); };
+  $('faces').ariaLabel = M.faces.label;
+  $('faces').append(...M.faces.list.map(f => { const b = mk('button', '', f.label); b.onclick = () => { face(f.id); save(); }; return b; }));
+  $('panel').onclick = () => { S.panel = !S.panel; panel(); save(); };
+  face(S.face); panel();
+  return { draw };
+})();
 
 // ---------- 3D view: a second face for the same controls ----------
 // Each 3D part points at a 2D control. It clicks or turns that control, and shows its state.
