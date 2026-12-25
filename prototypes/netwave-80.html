@@ -55,6 +55,18 @@
     "text": { "ampName": "Stereo control amplifier NA-1000", "meterName": "Level meter unit NM-7", "band": "Band", "panel": "Sound panel", "peak": "Peak" }
   },
   "share": { "param": "station", "title": "{station} - {page}", "notFound": "The station in this link was not found.", "offline": "The station in this link did not load, because the station directory did not answer." },
+  "titles": {
+    "pollMs": 30000, "timeoutMs": 9000, "maxBytes": 160000, "maxLength": 160,
+    "radiofrance": "https://api.radiofrance.fr/livemeta/pull/{id}", "kexp": "https://api.kexp.org/v2/plays/?limit=1"
+  },
+  "detector": {
+    "module": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.5.0/audio_bundle.mjs", "wasm": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.5.0/wasm",
+    "model": "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite",
+    "everyMs": 1000, "seconds": 1, "keep": 0.6, "lampFrom": 0.35, "nameFrom": 0.07, "names": 3, "holdMs": 6000, "separator": ", ",
+    "music": ["Music"], "speech": ["Speech", "Narration, monologue", "Conversation"],
+    "ignore": ["Music", "Speech", "Narration, monologue", "Conversation", "Musical instrument", "Silence", "Inside, small room", "Inside, large room or hall", "Outside, urban or manmade", "Outside, rural or natural", "Animal", "Vehicle", "Noise", "Static", "White noise", "Radio", "Television", "Sound effect", "Speech synthesizer", "Breathing", "Gasp", "Snort", "Sigh"],
+    "text": { "key": "Sound ID", "music": "Music", "speech": "Speech", "heard": "HEARD: {names}", "loading": "SOUND ID: LOADING 10 MB", "waiting": "SOUND ID: LISTENING", "idle": "SOUND ID: START A STATION", "direct": "SOUND ID: THIS STATION BLOCKS IT", "failed": "SOUND ID DID NOT LOAD" }
+  },
   "links": { "directory": "https://www.radio-browser.info/" },
   "icons": {
     "power": { "line": "M12 3v9M7.05 6.3a8 8 0 1 0 9.9 0" }, "down": { "line": "M15 5l-7 7 7 7" }, "up": { "line": "M9 5l7 7-7 7" },
@@ -69,7 +81,7 @@
   },
   "sync": { "memoryId": "key-", "deviceKey": "netwave80.device", "movedKey": "netwave80.moved", "recentLimit": 30, "replayMinutes": 10 },
   "storageKey": "netwave80.v1",
-  "defaults": { "volume": 5, "bass": 0, "treble": 0, "balance": 0, "loudness": false, "panel": false, "static": true, "eqOn": true, "link": true, "band": "house", "index": 0, "presets": [0, 4, 5, 8, 9, 12] },
+  "defaults": { "volume": 5, "bass": 0, "treble": 0, "balance": 0, "loudness": false, "panel": false, "detect": false, "static": true, "eqOn": true, "link": true, "band": "house", "index": 0, "presets": [0, 4, 5, 8, 9, 12] },
   "knobs": {
     "volume": { "min": 0, "max": 10, "step": 0.2, "sweep": 270 },
     "bass": { "min": -10, "max": 10, "step": 1, "sweep": 270 },
@@ -151,11 +163,11 @@
     { "name": "Radio Paradise - Mellow Mix", "url": "https://stream.radioparadise.com/mellow-192", "country": "US", "codec": "MP3", "bitrate": 192 },
     { "name": "Radio Paradise - Rock Mix", "url": "https://stream.radioparadise.com/rock-192", "country": "US", "codec": "MP3", "bitrate": 192 },
     { "name": "Radio Paradise - Global Mix", "url": "https://stream.radioparadise.com/global-192", "country": "US", "codec": "MP3", "bitrate": 192 },
-    { "name": "FIP", "url": "https://icecast.radiofrance.fr/fip-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128 },
-    { "name": "FIP Jazz", "url": "https://icecast.radiofrance.fr/fipjazz-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128 },
-    { "name": "FIP Electro", "url": "https://icecast.radiofrance.fr/fipelectro-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128 },
-    { "name": "France Musique", "url": "https://icecast.radiofrance.fr/francemusique-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128 },
-    { "name": "KEXP 90.3 Seattle", "url": "https://kexp.streamguys1.com/kexp160.aac", "country": "US", "codec": "AAC", "bitrate": 160 },
+    { "name": "FIP", "url": "https://icecast.radiofrance.fr/fip-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128, "nowPlaying": { "type": "radiofrance", "id": 7 } },
+    { "name": "FIP Jazz", "url": "https://icecast.radiofrance.fr/fipjazz-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128, "nowPlaying": { "type": "radiofrance", "id": 65 } },
+    { "name": "FIP Electro", "url": "https://icecast.radiofrance.fr/fipelectro-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128, "nowPlaying": { "type": "radiofrance", "id": 74 } },
+    { "name": "France Musique", "url": "https://icecast.radiofrance.fr/francemusique-midfi.mp3", "country": "FR", "codec": "MP3", "bitrate": 128, "nowPlaying": { "type": "radiofrance", "id": 4 } },
+    { "name": "KEXP 90.3 Seattle", "url": "https://kexp.streamguys1.com/kexp160.aac", "country": "US", "codec": "AAC", "bitrate": 160, "nowPlaying": { "type": "kexp" } },
     { "name": "BBC World Service", "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service", "country": "GB", "codec": "MP3", "bitrate": 56 },
     { "name": "NTS Radio 1", "url": "https://stream-relay-geo.ntslive.net/stream", "country": "GB", "codec": "MP3" },
     { "name": "Heart 80s", "url": "https://media-ssl.musicradio.com/Heart80sMP3", "country": "GB", "codec": "MP3", "bitrate": 128 },
@@ -489,7 +501,7 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
       <div class="turn"><span class="lab" data-g="band"></span><div class="knob big" data-k="band"><i></i></div><span id="bandNow"></span></div>
       <div class="window"><div class="pair" id="levels"></div><div class="strip2"><div data-from="#info"></div><div data-from="#tunerLamps"></div></div></div>
       <div class="turn" data-from="#volume"></div>
-      <div class="strip"><div data-from="#power"></div><div data-from="#calls"></div><div data-from="#updown"></div><div class="row"><span data-from="#mute"></span><button class="key" id="panel"><span data-g="panel"></span></button></div></div>
+      <div class="strip"><div data-from="#power"></div><div data-from="#calls"></div><div data-from="#updown"></div><div class="row"><span data-from="#mute"></span><span data-from="#detect"></span><button class="key" id="panel"><span data-g="panel"></span></button></div></div>
       <div class="sub"><div data-from="#tone"></div><div class="row"><span data-from="#loudness"></span><span data-from="#static"></span></div><div data-from="#sleepGroup"></div></div>
     </section>
     <section class="unit gold dials">
@@ -505,8 +517,8 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
       <button class="pad powerpad" id="power" aria-pressed="false"><span data-t="power"></span><big data-icon="power"></big></button>
       <div class="inlay">
         <div class="top">
-          <div class="lamps" id="tunerLamps"><span class="lamp" id="lTuned"><i></i><span data-t="tuned"></span></span><span class="lamp" id="lDirect"><i></i><span data-t="direct"></span></span><span class="lamp" id="lMem"><i></i><span data-t="memoryLed"></span></span></div>
-          <div class="glass"><div id="channel"></div><div id="info"><div class="dot" id="dispName"></div><div class="dot" id="dispInfo"></div><div class="dot amber" id="dispStatus" role="status"></div></div></div>
+          <div class="lamps" id="tunerLamps"><span class="lamp" id="lTuned"><i></i><span data-t="tuned"></span></span><span class="lamp" id="lDirect"><i></i><span data-t="direct"></span></span><span class="lamp" id="lMem"><i></i><span data-t="memoryLed"></span></span><span class="lamp" id="lMusic" hidden><i></i><span></span></span><span class="lamp" id="lSpeech" hidden><i></i><span></span></span></div>
+          <div class="glass"><div id="channel"></div><div id="info"><div class="dot" id="dispName"></div><div class="dot" id="dispInfo"></div><div class="dot amber" id="dispStatus" role="status"></div><div class="dot" id="dispHeard" hidden></div></div></div>
         </div>
         <div class="keys">
           <div class="group"><span class="lab" data-t="function"></span><div class="row" id="bands"></div></div>
@@ -527,7 +539,7 @@ form input,form select{border-radius:3px;box-shadow:inset 0 3px 7px #000,0 1px 0
     <section class="unit amp">
       <div class="inlay">
         <div class="row" style="justify-content:space-between"><div class="name"><b data-t="brand"></b><span data-t="ampName"></span></div>
-          <div class="row"><button class="key" id="loudness"><span data-t="loudness"></span></button><button class="key" id="static"><span data-t="static"></span></button><button class="key" id="mute"><span data-t="mute"></span></button></div></div>
+          <div class="row"><button class="key" id="loudness"><span data-t="loudness"></span></button><button class="key" id="static"><span data-t="static"></span></button><button class="key" id="detect"><span></span></button><button class="key" id="mute"><span data-t="mute"></span></button></div></div>
         <div class="knobs" id="tone"><div><span class="lab" data-t="bass"></span><div class="knob" data-k="bass"><i></i></div></div><div><span class="lab" data-t="treble"></span><div class="knob" data-k="treble"><i></i></div></div><div><span class="lab" data-t="balance"></span><div class="knob" data-k="balance"><i></i></div></div></div>
       </div>
       <div class="meter" id="meter"></div>
@@ -746,7 +758,7 @@ function play() {
   if (!on) { on = true; }
   buildGraph(); ctx.resume();
   link.show(S.station);
-  connect(false, 0);
+  connect(false, 0); titles.start(); hear.start();
 }
 function stop() { token++; drop(); setStatus(on ? 'stopped' : 'standby'); }
 function power() { if (on) { on = false; sleepAt = 0; paintSleep(); stop(); } else play(); }
@@ -823,6 +835,101 @@ const sync = (() => {
   const moves = new Set();
   addEventListener('DOMContentLoaded', start); // the shared scripts are deferred, so they are ready then
   return { played, memory, recent };
+})();
+
+// ---------- song titles: from the stream itself, or from a public service of the station ----------
+const titles = (() => {
+  const Q = M.titles, refused = new Set();
+  let title = '', url = '', timer, run = 0;
+  const decode = bytes => { try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) { return new TextDecoder('windows-1252').decode(bytes); } };
+  // An ICY stream has a title block after each "metaint" bytes of sound. Read one block, then close the connection.
+  async function icy(st, signal) {
+    const r = await fetch(st.url, { headers: { 'Icy-MetaData': '1' }, signal, cache: 'no-store' }), gap = +r.headers.get('icy-metaint');
+    if (!gap) { refused.add(st.url); r.body?.cancel(); return ''; }
+    const reader = r.body.getReader(); let data = new Uint8Array(0), at = gap;
+    try {
+      while (data.length < Q.maxBytes) {
+        const { value, done } = await reader.read(); if (done) break;
+        const joined = new Uint8Array(data.length + value.length); joined.set(data); joined.set(value, data.length); data = joined;
+        while (data.length > at && data.length > at + data[at] * 16) {
+          const size = data[at] * 16;
+          if (size) return decode(data.slice(at + 1, at + 1 + size)).match(/StreamTitle='(.*?)';(?=\s*(?:\w+=|\0|$))/s)?.[1] || '';
+          at += 1 + gap;
+        }
+      }
+      return '';
+    } finally { reader.cancel().catch(() => {}); }
+  }
+  const json = async (u, signal) => { const r = await fetch(u, { signal }); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const join = (who, what) => [who, what].filter(Boolean).join(' - ');
+  const service = {
+    kexp: async (id, signal) => { const p = (await json(Q.kexp, signal)).results?.[0]; return p?.play_type === 'trackplay' ? join(p.artist, p.song) : ''; },
+    radiofrance: async (id, signal) => { // the deepest step that is on air now: a song, or else the program
+      const now = Date.now() / 1000, steps = Object.values((await json(Q.radiofrance.replace('{id}', id), signal)).steps || {}).filter(s => s.start <= now && now < s.end).sort((a, b) => b.depth - a.depth), s = steps.find(s => s.embedType === 'song') || steps.at(-1);
+      return s ? join(s.authors || s.performers, s.title) : '';
+    }
+  };
+  async function poll(t) {
+    const st = S.station, own = M.stations.find(s => s.url === st.url)?.nowPlaying, c = new AbortController(), limit = setTimeout(() => c.abort(), Q.timeoutMs);
+    if (live && !document.hidden && !refused.has(st.url)) {
+      let got; // no answer keeps the old title
+      try { got = own ? await service[own.type](own.id, c.signal) : await icy(st, c.signal); }
+      catch (e) { if (!own && e.name !== 'AbortError') refused.add(st.url); }
+      if (t !== run) { clearTimeout(limit); return; }
+      if (got !== undefined) { got = String(got).trim().slice(0, Q.maxLength); title = /[\p{L}\p{N}]/u.test(got) && got !== st.name ? got : ''; url = st.url; paintDisplay(); }
+    }
+    clearTimeout(limit);
+    timer = setTimeout(() => poll(t), Q.pollMs);
+  }
+  // Starts when the sound starts, so a title never slows the station.
+  function start() { clearTimeout(timer); const t = ++run; if (S.station.tape) return; const wait = () => { if (t !== run || !on) return; if (live) poll(t); else timer = setTimeout(wait, 500); }; wait(); }
+  return { start, now: () => live && url === S.station.url ? title : '' };
+})();
+
+// ---------- sound detector: a small model names what it hears. It runs in this page, and no sound leaves it. ----------
+const hear = (() => {
+  const Q = M.detector, X = Q.text;
+  let classifier, loading = null, failed = false, tap = null, chunks = [], held = 0, scores = new Map(), heard = '', heardAt = 0, from = '';
+  // This small processor copies the sound before the equalizer. It gives silence to its output.
+  const code = `registerProcessor('tap', class extends AudioWorkletProcessor {
+    constructor() { super(); this.b = new Float32Array(4096); this.n = 0; }
+    process([input]) { const l = input[0], r = input[1] || l; if (l) for (let i = 0; i < l.length; i++) { this.b[this.n++] = (l[i] + r[i]) / 2; if (this.n === this.b.length) { this.port.postMessage(this.b); this.n = 0; } } return true; }
+  });`;
+  async function load() {
+    await ctx.audioWorklet.addModule('data:text/javascript,' + encodeURIComponent(code)); // a data address also works in a local file
+    const { AudioClassifier, FilesetResolver } = await import(Q.module);
+    classifier = await AudioClassifier.createFromOptions(await FilesetResolver.forAudioTasks(Q.wasm), { baseOptions: { modelAssetPath: Q.model }, maxResults: -1 });
+    tap = new AudioWorkletNode(ctx, 'tap', { outputChannelCount: [1] });
+    tap.port.onmessage = e => { chunks.push(e.data); held += e.data.length; while (held - chunks[0].length >= ctx.sampleRate * Q.seconds) held -= chunks.shift().length; };
+    tap.connect(ctx.destination);
+  }
+  const reset = () => { chunks = []; held = 0; scores.clear(); heard = ''; };
+  const score = names => Math.max(0, ...names.map(n => scores.get(n) || 0));
+  function listen() {
+    if (from !== S.station.url || !live) { from = S.station.url; reset(); }
+    if (S.detect && classifier && live && !direct && !document.hidden && held >= ctx.sampleRate * Q.seconds) {
+      const sound = new Float32Array(held); let at = 0; for (const c of chunks) { sound.set(c, at); at += c.length; }
+      try { for (const c of classifier.classify(sound, ctx.sampleRate)[0].classifications[0].categories) scores.set(c.categoryName, (scores.get(c.categoryName) || 0) * Q.keep + c.score * (1 - Q.keep)); }
+      catch (e) { console.warn(e); classifier = null; failed = true; }
+      const names = [...scores].filter(([n, v]) => v >= Q.nameFrom && !Q.ignore.includes(n)).sort((a, b) => b[1] - a[1]).slice(0, Q.names).map(([n]) => n).join(Q.separator);
+      if (names || Date.now() - heardAt > Q.holdMs) { heard = names; heardAt = Date.now(); }
+    }
+    lamp('lMusic', live && score(Q.music) >= Q.lampFrom); lamp('lSpeech', live && score(Q.speech) >= Q.lampFrom);
+  }
+  function start() {
+    if (!S.detect || !ctx) return;
+    loading ??= load().catch(e => { console.warn(e); failed = true; loading = null; }).then(() => { if (tap && S.detect) G.input.connect(tap); paintDisplay(); });
+  }
+  function show() { press('detect', S.detect); for (const id of ['dispHeard', 'lMusic', 'lSpeech']) $(id).hidden = !S.detect; paintDisplay(); }
+  $('detect').firstElementChild.textContent = X.key; $('lMusic').lastElementChild.textContent = X.music; $('lSpeech').lastElementChild.textContent = X.speech;
+  $('detect').onclick = () => {
+    S.detect = !S.detect; save(); reset(); failed = false;
+    if (tap) { if (S.detect) G.input.connect(tap); else G.input.disconnect(tap); } else start();
+    show();
+  };
+  setInterval(listen, Q.everyMs);
+  addEventListener('load', show);
+  return { start, text: () => !S.detect ? '' : failed ? X.failed : !on || !live ? X.idle : direct ? X.direct : !classifier ? X.loading : heard ? X.heard.replace('{names}', () => heard) : X.waiting };
 })();
 
 // ---------- tape recorder ----------
@@ -947,11 +1054,10 @@ const press = (id, v) => $(id).setAttribute('aria-pressed', !!v);
 let shift = 0;
 function paintDisplay() {
   const msg = held && Date.now() < statusUntil ? held : status, n = S.station.name, w = M.marquee.chars;
-  let t = n;
-  if (n.length > w && on) { const r = n + M.marquee.gap, k = shift % r.length; t = (r + r).slice(k, k + w); }
+  const roll = n => { if (n.length <= w || !on) return n; const r = n + M.marquee.gap, k = shift % r.length; return (r + r).slice(k, k + w); };
   const put = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
-  put('dispName', t);
-  put('dispInfo', [S.station.country, S.station.codec, S.station.bitrate ? S.station.bitrate + ' kbps' : ''].filter(Boolean).join('  '));
+  put('dispName', roll(n)); put('dispHeard', hear.text());
+  put('dispInfo', titles.now() ? roll(titles.now()) : [S.station.country, S.station.codec, S.station.bitrate ? S.station.bitrate + ' kbps' : ''].filter(Boolean).join('  '));
   put('dispStatus', rec && msg === status ? `${M.status.recording} ${clockText(Date.now() - rec.t0)}` : M.status[msg === 'playing' && S.station.tape ? 'tapePlaying' : msg]);
   const i = here();
   seg($('channel'), on ? (i < 0 ? '--' : String(i + 1).padStart(2, '0')) : '--');

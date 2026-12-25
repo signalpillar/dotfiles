@@ -17,6 +17,13 @@ let base;    // the page origin
 let streams; // a second origin, so CORS applies
 
 // An endless stereo 1 kHz WAV stream.
+// With an "Icy-MetaData" request header, it sends one block of silence and a title instead, as a radio station does.
+function icy(response) {
+  const text = Buffer.from("StreamTitle='It's Test - Song';StreamUrl='';"), block = Buffer.alloc(Math.ceil(text.length / 16) * 16);
+  text.copy(block);
+  response.writeHead(200, { "content-type": "audio/wav", "access-control-allow-origin": "*", "access-control-expose-headers": "icy-metaint", "icy-metaint": "4000" });
+  response.write(Buffer.concat([Buffer.alloc(4000), Buffer.from([0]), Buffer.alloc(4000), Buffer.from([block.length / 16]), block])); // the first block is empty
+}
 function tone(response, cors) {
   const head = Buffer.alloc(44);
   head.write("RIFF"); head.writeUInt32LE(0x7fffffff, 4); head.write("WAVEfmt ", 8); head.writeUInt32LE(16, 16);
@@ -38,6 +45,8 @@ function tone(response, cors) {
 test.beforeAll(async () => {
   server = http.createServer((request, response) => {
     const name = new URL(request.url, "http://localhost").pathname.slice(1);
+    if (name === "cors" && request.method === "OPTIONS") { response.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-headers": "icy-metadata" }); response.end(); return; }
+    if (name === "cors" && request.headers["icy-metadata"]) { icy(response); return; }
     if (name === "cors" || name === "nocors") { tone(response, name === "cors"); return; }
     const file = path.resolve(root, name);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) { response.writeHead(404); response.end(); return; }
@@ -45,6 +54,8 @@ test.beforeAll(async () => {
     if (name === "netwave-80.html") body = body.toString().replace(MANIFEST, (all, open, json, close) => {
       const manifest = JSON.parse(json);
       ["cors", "nocors", "dead"].forEach((s, i) => { manifest.stations[i].url = `${streams}/${s}`; });
+      const service = new URL(request.url, "http://localhost").searchParams.get("nowPlaying"); // gives the first station a title service
+      if (service) manifest.stations[0].nowPlaying = JSON.parse(service);
       return open + JSON.stringify(manifest) + close;
     });
     response.writeHead(200, { "content-type": { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" }[path.extname(file)] });
@@ -56,7 +67,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => { server.closeAllConnections(); await new Promise((resolve) => server.close(resolve)); });
 
-async function open(page, { nostr = false } = {}) {
+async function open(page, { nostr = false, query = "" } = {}) {
   await page.route(BUNDLE_URL, (route) => (nostr ? route.fulfill({ contentType: "text/javascript", path: bundle }) : route.abort()));
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -66,7 +77,7 @@ async function open(page, { nostr = false } = {}) {
       ? [{ name: "<b>Bold</b> station with a long name", url_resolved: "https://x.test/a", codec: "MP3", hls: 0, countrycode: "DE" }, { name: "HLS", url_resolved: "https://x.test/h.m3u8", codec: "AAC", hls: 1 }]
       : [{ name: "Germany", iso_3166_1: "DE" }]
   }));
-  await page.goto(`${base}/netwave-80.html`);
+  await page.goto(`${base}/netwave-80.html${query}`);
   await expect(status(page)).toHaveText("STANDBY");
   return errors;
 }
