@@ -13,6 +13,8 @@ sources:
     resource: /run_onchange_install-agent-skills.sh.tmpl
   - id: dot-agents-skills-test-audit
     resource: /dot_agents/skills/test-audit/SKILL.md
+  - id: dot-claude-skills-symlink-adhoc-project
+    resource: /dot_claude/skills/symlink_adhoc-project.tmpl
 ---
 
 # Global agent skills
@@ -23,6 +25,10 @@ Agents read global skills from `~/.agents/skills/<name>/SKILL.md`.
 
 Put skills written for this repo in `dot_agents/skills/`.
 `chezmoi apply` copies them to `~/.agents/skills/`.
+
+Claude Code reads `~/.claude/skills/` only.
+To make it find an owned skill, add `dot_claude/skills/symlink_<name>.tmpl` with the target path.
+`adhoc-project` has this link.
 
 ## Third-party skills
 

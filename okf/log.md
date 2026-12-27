@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-27
+
+* **Update**: `architecture/global-agent-skills` describes how to link an owned skill into `~/.claude/skills/`.
+  The new `adhoc-project` skill uses this link.
+
 ## 2026-12-23
 
 * **Update**: `Brewfile` drops the dead `abue-ammar/tinycast` tap.
