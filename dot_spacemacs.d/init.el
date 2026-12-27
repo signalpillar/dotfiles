@@ -664,7 +664,7 @@ It should only modify the values of Spacemacs settings."
 
    ;; If non-nil, start an Emacs server if one is not already running.
    ;; (default nil)
-   dotspacemacs-enable-server nil
+   dotspacemacs-enable-server t
 
    ;; Set the emacs server socket location.
    ;; If nil, uses whatever the Emacs default is, otherwise a directory path
@@ -1035,6 +1035,13 @@ configuration.
 Put your configuration code here, except for variables that should be set
 before packages are loaded."
   (require 'editorconfig) ;; dependency
+
+  ;; GUI Emacs.app starts with a PID-suffixed daemon sockname, so
+  ;; `server-name' defaults to e.g. "server7592" and `emacsclient'
+  ;; (which looks for "server") fails. Force the canonical name;
+  ;; `dotspacemacs-enable-server' starts the server after this runs.
+  (require 'server)
+  (setq server-name "server")
 
   (gptel-make-gh-copilot "Copilot")
 

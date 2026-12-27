@@ -238,7 +238,7 @@ function is_grub_installed {
 }
 
 function ec {
-    emacsclient -t $1
+    emacsclient -n -t "$@"
 }
 
 function emacsOpen {
