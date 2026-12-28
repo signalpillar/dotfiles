@@ -127,7 +127,7 @@ Keep a markdown table in §4 when the PR maps states, fields, or error slugs.
 Do not drop that table because the GraphQL schema did not change.
 Omit §4 only when there is no such map.
 
-§1 is a short lead under **In one line**.
+§1 is a short lead under **Summary**.
 A reviewer reads it in one pass.
 Use simple technical language.
 A reviewer who saw only the previous merged PR can read it.
@@ -183,7 +183,7 @@ This PR adds a **linter rule** that rejects that use.
 
 Ticket: <tracker-url>/browse/<TICKET>
 
-### 1. In one line
+### 1. Summary
 <what the system did before, or what behaviour stays>.
 <each product result, one sentence each, in the author's words>.
 <the boundary that remains, or *no* behavior change>.
@@ -267,7 +267,7 @@ Customers who did not change their delivery day see no difference, because no se
 **What makes a good PR description:**
 - **Always hybrid** - do not ask repository, full, or hybrid.
 - **Hybrid only** - do not read or append a repo PR template.
-- **Hybrid: lead then map.** §1 is a short lead under **In one line**: prior behaviour, each product result, then the boundary or *no* behavior change.
+- **Hybrid: lead then map.** §1 is a short lead under **Summary**: prior behaviour, each product result, then the boundary or *no* behavior change.
   One sentence per fact, each on its own line.
   A second product result gets its own sentence. Do not drop it to stay short.
   Use bold and italic so the facts scan.

@@ -3,6 +3,8 @@
 ## 2026-12-28
 
 * **Update**: `AGENTS.md`. Make documents for people easy to scan, with tables, callouts, folded details and Mermaid diagrams. The `overview` concept needs no change.
+* **Update**: `share-with-team` names the first PR section `Summary`, because the section holds several sentences.
+  `architecture/global-agent-skills` needs no change.
 
 ## 2026-12-27
 
