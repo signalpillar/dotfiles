@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-28
+
+* **Update**: `AGENTS.md`. Make documents for people easy to scan, with tables, callouts, folded details and Mermaid diagrams. The `overview` concept needs no change.
+
 ## 2026-12-27
 
 * **Update**: `architecture/global-agent-skills` describes how to link an owned skill into `~/.claude/skills/`.

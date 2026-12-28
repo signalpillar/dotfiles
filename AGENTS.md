@@ -90,6 +90,13 @@ Never put work information in this repo.
 - When writing or substantially editing long Markdown, put each full sentence on its own line.
   Preserve normal Markdown structure.
   Do not wrap multiple sentences onto one physical line.
+- When you write a README or another document for people, make it easy to scan.
+  Put the short answer first, then a quick start.
+  Use tables for comparisons, GitHub callouts (`> [!TIP]`) for key facts, and `<details>` for long data.
+  Explain a flow, a decision or a structure with a Mermaid diagram.
+  Use a diagram only when it is clearer than text.
+  Render each diagram and look at it before you call the document done.
+  Move reference details to separate files in `docs/`.
 - When making technical decisions, do not over-weight development cost.
   Prefer quality, simplicity, robustness, scalability, and long-term maintainability.
 - When writing commit messages, do not add an agent or AI name as co-author.
