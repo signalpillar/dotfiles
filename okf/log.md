@@ -7,6 +7,10 @@
   `run_onchange_brew.sh.tmpl` trusts the `d12frosted/emacs-plus` tap and rebuilds an Emacs that does not start.
   `osx_brew_validate` checks that Emacs starts. The `overview` concept needs no change.
 
+## 2026-12-30
+
+* **Update**: `AGENTS.md`. Behaviour changes in this repo follow the `implement-slice` skill, without a ticket. The `overview` concept needs no change.
+
 ## 2026-12-28
 
 * **Update**: `AGENTS.md`. Make documents for people easy to scan, with tables, callouts, folded details and Mermaid diagrams. The `overview` concept needs no change.

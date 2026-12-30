@@ -124,3 +124,20 @@ Source wins over the bundle.
 When you change a file in the `sources` list of a concept, check that concept.
 Update the concept if needed, and add a dated entry to `okf/log.md`.
 Put new notes in `okf/` with frontmatter (`type`, `title`, `description`), link them from a section `index.md`, then run `okf-validate`.
+
+### Slices in this repo
+
+When you change behaviour in this repo (a feature, a fix or a new tool), follow the `implement-slice` skill.
+Commit small config, docs and typo edits directly, without the skill.
+
+This repo has no ticket tracker and no deployed env.
+Apply these replacements for the steps in `implement-slice` and `share-with-team`:
+
+- Ticket: do not ask for one, and do not create a GitHub Issue.
+  Leave the ticket key out of the branch name, the commit message and the PR title.
+  The PR body holds the problem, the decisions and the acceptance cases.
+- `ready-for-release`: skip it, because there is no ticket.
+- Target env: the machine or browser where the owner uses the tool.
+  Do not ask for dev or staging.
+- `wait-for-deploy`: the deploy is `chezmoi apply`, or a reload of an unpacked browser extension.
+- Base branch: `master`, not `main`.
