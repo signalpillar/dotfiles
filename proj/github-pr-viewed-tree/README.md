@@ -2,6 +2,8 @@
 
 Brave/Chrome MV3 extension. Marks files you ticked as **Viewed** in the GitHub pull request file tree (dimmed row + green check). No API token, no extra requests.
 
+It also renders commit messages as Markdown, on commit pages and in the commits list.
+
 ## Install (dev mode)
 1. `brave://extensions` / `chrome://extensions` -> enable **Developer mode**
 2. **Load unpacked** -> select this folder
@@ -14,6 +16,14 @@ Brave/Chrome MV3 extension. Marks files you ticked as **Viewed** in the GitHub p
 - Folders dim when all their files are viewed, also while collapsed (state remembered from page data paths and the files seen while expanded).
 
 - Bottom-right pill: reviewed % by changed lines, viewed/total files, and +/− lines reviewed vs. left. Click to collapse. Line counts come from page data or the diff header's screen-reader text.
+
+### Commit messages
+- `commit-markdown.js` renders the message body, and the title when it starts with `#`.
+- It waits until React has hydrated the message (signal from `page-hook.js`), and leaves GitHub's own node in place.
+- Single newlines stay line breaks, as in GitHub comments.
+- GitHub's links (`#123`, `@user`, commit ids, URLs) stay links.
+- Raw HTML shows as text, and an image shows as a link.
+- `vendor/marked.umd.js` is [marked](https://github.com/markedjs/marked) 18.0.11 (MIT), without its source map line.
 
 ## Debug
 `localStorage.prvDebug = 1` in the page console, reload, watch `[prv]` logs.

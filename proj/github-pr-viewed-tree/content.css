@@ -77,3 +77,19 @@
 [role="treeitem"][data-prv-folder="viewed"] > :first-child:hover {
   opacity: 1;
 }
+
+/* Commit messages rendered as Markdown by commit-markdown.js. The original
+   node stays in the DOM, because GitHub's React manages it. */
+[data-prv-md="source"] {
+  display: none !important;
+}
+.markdown-body.prv-commit-md {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.prv-commit-md :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+[data-prv-md="source"] + .prv-commit-md + .extended-commit-description-container + .prv-commit-md {
+  margin-top: 12px;
+}

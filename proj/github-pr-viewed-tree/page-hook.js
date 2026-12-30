@@ -97,4 +97,17 @@
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scanEmbedded);
   else scanEmbedded();
+
+  // For commit-markdown.js: tell it when React has hydrated the commit message.
+  // Only the page world sees React's keys. GitHub sets "loaded" seconds later;
+  // commit-markdown.js falls back to it if React renames the keys.
+  const MESSAGE = '.extended-commit-description-container, [class*="commitMessageContainer"] > .ws-pre-wrap';
+  const poll = setInterval(() => {
+    const app = document.querySelector("react-app");
+    if (app ? app.classList.contains("loaded") : document.readyState === "complete") return clearInterval(poll);
+    const el = app && app.querySelector(MESSAGE);
+    if (!el || !Object.keys(el).some((k) => k.startsWith("__reactFiber$"))) return;
+    app.setAttribute("data-prv-hydrated", "");
+    clearInterval(poll);
+  }, 50);
 })();
