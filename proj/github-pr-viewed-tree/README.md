@@ -23,7 +23,16 @@ It also renders commit messages as Markdown, on commit pages and in the commits 
 - Single newlines stay line breaks, as in GitHub comments.
 - GitHub's links (`#123`, `@user`, commit ids, URLs) stay links.
 - Raw HTML shows as text, and an image shows as a link.
+- A message longer than 10,000 characters stays plain text, because a crafted one can freeze the tab.
 - `vendor/marked.umd.js` is [marked](https://github.com/markedjs/marked) 18.0.11 (MIT), without its source map line.
 
 ## Debug
 `localStorage.prvDebug = 1` in the page console, reload, watch `[prv]` logs.
+
+## Test
+The tests load the unpacked extension against local pages, without network access.
+They need Playwright's Chromium, or `CHROME_PATH` set to another Chromium build.
+
+```bash
+npm --prefix prototype.tests/github-pr-viewed-tree test
+```

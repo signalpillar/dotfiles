@@ -6,9 +6,13 @@
   const BODY = ".extended-commit-description-container";
   const TITLE = `[class*="commitMessageContainer"] > .ws-pre-wrap:not(${BODY})`;
   const HEADING = /^#{1,6}\s+\S/;
+  // marked needs quadratic time for input such as "*a *a *a". At this length the
+  // worst case blocks the tab for about 1.6 s; 60,000 characters freeze it.
+  const MAX_LENGTH = 10_000;
   const TAGS = new Set(
     "A BLOCKQUOTE BR CODE DEL EM H1 H2 H3 H4 H5 H6 HR INPUT LI OL P PRE STRONG TABLE TBODY TD TH THEAD TR UL".split(" "),
   );
+  const ATTRS = new Set(["align", "checked", "disabled", "href", "start", "type"]);
 
   const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -16,10 +20,10 @@
   const md = new marked.Marked({
     gfm: true,
     breaks: true,
-    // No raw HTML: `undefined` makes the lexer read "<tag>" as text.
+    // No raw HTML: `undefined` makes the lexer read "<tag>" as text, so the
+    // reader sees it. toDom() is the security boundary, not this option.
     tokenizer: { html: () => undefined, tag: () => undefined },
     renderer: {
-      html: ({ text }) => escape(text),
       // Remote images can track the reader, so show a link.
       image: ({ href, text }) => `<a href="${escape(href)}">${escape(text || href)}</a>`,
     },
@@ -39,8 +43,8 @@
       return n.nodeName === "CODE" ? "`" + inner + "`" : inner;
     };
     const token = new RegExp(`${nonce}x(\\d+)x`, "g");
-    const text = walk(node).replace(new RegExp(`<(${nonce}x\\d+x)>`, "g"), "$1");
-    return { text, links, token };
+    const autolink = new RegExp(`<(${nonce}x\\d+x)>`, "g");
+    return { text: walk(node), links, token, autolink };
   }
 
   function safeHref(href) {
@@ -52,7 +56,9 @@
     }
   }
 
-  function toDom({ text, links, token }) {
+  // Anyone can write a commit message: only listed tags, attributes and URL
+  // schemes pass. DOMParser documents are inert, so nothing loads or runs here.
+  function toDom({ text, links, token, autolink }) {
     const root = new DOMParser().parseFromString(md.parse(text), "text/html").body;
 
     for (const el of [...root.querySelectorAll("*")]) {
@@ -60,6 +66,7 @@
         el.replaceWith(...el.childNodes);
         continue;
       }
+      for (const { name } of [...el.attributes]) if (!ATTRS.has(name)) el.removeAttribute(name);
       if (el.nodeName !== "A") continue;
       const raw = (el.getAttribute("href") || "").replace(token, (_, i) => links[i].href);
       const href = safeHref(raw);
@@ -75,9 +82,11 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) texts.push(walker.currentNode);
     for (const t of texts) {
-      const parts = t.data.split(token); // text, link index, text, ...
+      const code = t.parentElement.closest("code");
+      // <https://...> loses its brackets, but not in code.
+      const parts = (code ? t.data : t.data.replace(autolink, "$1")).split(token); // text, link index, text, ...
       if (parts.length === 1) continue;
-      const plain = t.parentElement.closest("a, code");
+      const plain = code || t.parentElement.closest("a"); // no link in code or in a link
       t.replaceWith(
         ...parts.map((p, i) => (i % 2 === 0 ? p : plain ? links[p].textContent : links[p].cloneNode(true))),
       );
@@ -85,10 +94,12 @@
     return [...root.childNodes];
   }
 
-  const rendered = new Map(); // GitHub's node -> { key, out }
+  // GitHub's node -> { key, out }. `out` is null when the message did not parse:
+  // GitHub's plain text stays visible, and the same text is not parsed again.
+  const rendered = new Map();
 
   function drop(src) {
-    rendered.get(src)?.out.remove();
+    rendered.get(src)?.out?.remove();
     rendered.delete(src);
     src.removeAttribute("data-prv-md");
   }
@@ -96,31 +107,33 @@
   function render(src) {
     const key = [src.textContent, ...[...src.querySelectorAll("a")].map((a) => a.href)].join("\n");
     const cur = rendered.get(src);
-    if (cur && cur.key === key && cur.out.previousSibling === src) return;
-    const out = cur?.out || document.createElement("div");
+    if (cur && cur.key === key && (!cur.out || cur.out.previousSibling === src)) return;
+    drop(src);
+    let nodes;
+    try {
+      nodes = toDom(toSource(src));
+    } catch (e) {
+      rendered.set(src, { key, out: null });
+      console.warn("[prv] commit message not rendered", e);
+      return;
+    }
+    const out = document.createElement("div");
     out.className = "markdown-body prv-commit-md";
-    out.replaceChildren(...toDom(toSource(src)));
+    out.append(...nodes);
     src.after(out);
     src.setAttribute("data-prv-md", "source");
     rendered.set(src, { key, out });
   }
 
+  const canRender = ({ textContent }) => /\S/.test(textContent) && textContent.length <= MAX_LENGTH;
+
   function run() {
-    for (const src of [...rendered.keys()]) if (!src.isConnected) drop(src);
     // GitHub hydrates server HTML; a change before that breaks hydration.
     if (document.querySelector("react-app:not(.loaded, [data-prv-hydrated])")) return;
-    const wanted = new Set(document.querySelectorAll(BODY));
-    for (const t of document.querySelectorAll(TITLE)) if (HEADING.test(t.textContent)) wanted.add(t);
+    const titles = [...document.querySelectorAll(TITLE)].filter((t) => HEADING.test(t.textContent));
+    const wanted = new Set([...titles, ...document.querySelectorAll(BODY)].filter(canRender));
     for (const src of [...rendered.keys()]) if (!wanted.has(src)) drop(src);
-    for (const src of wanted) {
-      try {
-        if (src.textContent.trim()) render(src);
-        else drop(src);
-      } catch (e) {
-        drop(src); // GitHub's plain text stays visible
-        console.warn("[prv] commit message not rendered", e);
-      }
-    }
+    for (const src of wanted) render(src);
   }
 
   let timer = 0;

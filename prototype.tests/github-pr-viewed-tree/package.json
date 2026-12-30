@@ -1,0 +1,10 @@
+{
+  "name": "github-pr-viewed-tree-tests",
+  "private": true,
+  "scripts": {
+    "test": "playwright test tests/commit-markdown.spec.js --fully-parallel --workers=4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.0"
+  }
+}

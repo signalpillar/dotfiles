@@ -1,7 +1,8 @@
 // Runs in the page (MAIN world). Pulls per-file viewed state out of the JSON
 // GitHub already ships to the page: embedded <script type="application/json">
 // blocks and the page's own fetch/XHR responses. Posts {path|hash, viewed}
-// entries to content.js. Never makes requests of its own.
+// entries to content.js. Also marks <react-app> with data-prv-hydrated when the
+// commit message is safe to change. Never makes requests of its own.
 (() => {
   if (window.__prvHook) return;
   window.__prvHook = true;
@@ -98,9 +99,9 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scanEmbedded);
   else scanEmbedded();
 
-  // For commit-markdown.js: tell it when React has hydrated the commit message.
-  // Only the page world sees React's keys. GitHub sets "loaded" seconds later;
-  // commit-markdown.js falls back to it if React renames the keys.
+  // Only the page world sees the keys that React adds to a hydrated node.
+  // GitHub's own signal, the "loaded" class, comes seconds later. It is the
+  // fallback if React renames the keys: the message then renders late.
   const MESSAGE = '.extended-commit-description-container, [class*="commitMessageContainer"] > .ws-pre-wrap';
   const poll = setInterval(() => {
     const app = document.querySelector("react-app");
