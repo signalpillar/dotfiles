@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "GitHub PR Viewed Tree",
-  "version": "0.2.0",
-  "description": "Marks files you ticked as Viewed in the GitHub pull request file tree. No API token.",
+  "version": "0.3.0",
+  "description": "Marks files you ticked as Viewed in the GitHub pull request file tree. Renders commit messages as Markdown. No API token.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -28,6 +28,11 @@
       "matches": ["https://github.com/*"],
       "js": ["content.js"],
       "css": ["content.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://github.com/*"],
+      "js": ["vendor/marked.umd.js", "commit-markdown.js"],
       "run_at": "document_start"
     }
   ]
