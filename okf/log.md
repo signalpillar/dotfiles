@@ -7,6 +7,7 @@
   `run_onchange_brew.sh.tmpl` trusts the `d12frosted/emacs-plus` tap and rebuilds an Emacs that does not start.
   `osx_brew_validate` checks that Emacs starts. The `overview` concept needs no change.
 * **Fix**: `Brewfile` skips the `rancher` cask on a Mac with Docker Desktop. The two casks conflict, and the failed install stopped `osx_brew_sync` before its validation.
+* **Update**: `dot_gitconfig.tmpl` uses the `gh` credential helper on a Mac that has `gh`, and `osxkeychain` on other Macs. No concept needs a change.
 
 ## 2026-12-30
 

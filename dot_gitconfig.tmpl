@@ -117,12 +117,7 @@
     relative-paths = true    # Output all file paths relative to the current directory
     file-style = yellow
     hunk-header-style = line-number syntax
-{{- if eq .chezmoi.os "darwin" }}
-[credential "https://github.com"]
-	helper = osxkeychain
-[credential "https://gist.github.com"]
-	helper = osxkeychain
-{{- else }}
+{{- if or (ne .chezmoi.os "darwin") (lookPath "gh") }}
 # Resolve gh through PATH. An absolute path breaks on another host.
 [credential "https://github.com"]
 	helper = 
@@ -130,4 +125,9 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !gh auth git-credential
+{{- else }}
+[credential "https://github.com"]
+	helper = osxkeychain
+[credential "https://gist.github.com"]
+	helper = osxkeychain
 {{- end }}
