@@ -57,6 +57,7 @@ brew "curl"
 brew "wget"
 brew "watch"
 brew "ffmpeg"
+brew "kew" # terminal music player, https://github.com/ravachol/kew
 brew "tree"
 brew "htop"
 brew "mtr"
