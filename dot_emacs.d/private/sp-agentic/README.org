@@ -16,7 +16,8 @@ It is a small subset of [[https://github.com/vv111y/spacemacs-agentic/tree/13302
    OpenCode needs no adapter.
 2. Add =sp-agentic= to =dotspacemacs-configuration-layers=.
 3. Reload with ~SPC f e R~.
-4. If =shell-maker= was already installed, run =M-x package-upgrade RET shell-maker=.
+4. If =shell-maker= was already installed, run =M-x package-refresh-contents=.
+   Then run =M-x package-upgrade RET shell-maker=.
    Spacemacs does not update it, and =agent-shell= does not load with an old version.
    The error is =Keyword argument :files-dir-name not one of=.
 5. Restart Emacs.
