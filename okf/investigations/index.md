@@ -2,6 +2,7 @@
 
 ## audio-transcribe
 
+* [The first Clojure file opened slowly](emacs-slow-first-file.md) - CIDER, all LSP clients and Copilot loaded before the file showed.
 * [Six diarization failures and their fixes](audio-transcribe-diarization-failures.md)
 
 ## Shell, tmux and system

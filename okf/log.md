@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+* **Fix**: [The first Clojure file opened slowly](investigations/emacs-slow-first-file.md). `dot_spacemacs.d/init.el` loads CIDER on first use, loads only the LSP clients in use, and does not start Copilot in code files.
 * **Add**: [The sp-agentic layer](architecture/agent-shell-layer.md) runs Claude, Codex and OpenCode in Emacs with `agent-shell`.
   `dot_config/mise/config.toml` installs the Claude and Codex adapters. The `overview` concept needs no change.
 * **Update**: `architecture/global-agent-skills` names the new owned skill `project-manager` and its link for Claude Code.

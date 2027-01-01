@@ -1169,8 +1169,77 @@ before packages are loaded."
    '(font-lock-keyword-face ((t (:inherit default))))
    '(font-lock-comment-face ((t (:inherit shadow)))))
 
-  (with-eval-after-load 'copilot
-    (remove-hook 'prog-mode-hook #'copilot-mode))
+  ;; The github-copilot layer adds this hook before user-config runs.
+  ;; Remove it now. After `copilot' loads is too late for the first file.
+  (remove-hook 'prog-mode-hook #'copilot-mode)
+
+  ;; Show the first Clojure file without a wait.
+  ;; See okf/investigations/emacs-slow-first-file.md
+  ;;
+  ;; `lsp-mode' loads every client in this list for the first LSP buffer.
+  ;; Add a client here when you use a new LSP language.
+  (setq lsp-client-packages '(lsp-clojure lsp-eslint lsp-javascript lsp-pyright
+                                          lsp-ruff))
+  ;; Agent worktrees are copies of the repository. Do not watch them.
+  (with-eval-after-load 'lsp-mode
+    (add-to-list 'lsp-file-watch-ignored-directories
+                 "[/\\\\]\\.claude[/\\\\]worktrees\\'"))
+  ;; Each other backend adds a check for a file outside a Git repository.
+  (setq vc-handled-backends '(Git))
+  ;; CIDER loads when you first use one of its commands, not with `clojure-mode'.
+  ;; After you connect to a REPL, `cider-auto-mode' turns on `cider-mode'.
+  (remove-hook 'clojure-mode-hook #'cider-mode)
+  (defun my/cider-setup-clojure-major-mode (mode-map mode-hook)
+    "Bind the CIDER start keys in MODE-MAP without loading CIDER.
+Set the session system in MODE-HOOK, as CIDER does."
+    (define-key mode-map (kbd "C-c M-x") #'cider)
+    (define-key mode-map (kbd "C-c M-j") #'cider-jack-in-clj)
+    (define-key mode-map (kbd "C-c M-J") #'cider-jack-in-cljs)
+    (define-key mode-map (kbd "C-c M-c") #'cider-connect-clj)
+    (define-key mode-map (kbd "C-c M-C") #'cider-connect-cljs)
+    (add-hook mode-hook (lambda () (setq-local sesman-system 'CIDER))))
+  ;; The CIDER autoloads call these functions when `clojure-mode' loads.
+  ;; CIDER replaces each alias with its own function when it loads.
+  (pcase-dolist (`(,function . ,light)
+                 '((cider--setup-clojure-major-mode
+                    . my/cider-setup-clojure-major-mode)
+                   (cider--setup-menu-for-clojure-major-mode . ignore)))
+    (when (and (fboundp function)
+               (autoloadp (symbol-function function)))
+      (defalias function light)))
+  (with-eval-after-load 'sesman
+    (require 'cider))
+  ;; The clojure layer binds these functions, but CIDER does not autoload them.
+  (dolist (command '(cider-connected-p cider-symbol-at-point
+                     cider-eval-buffer cider-eval-defun-at-point
+                     cider-eval-defun-to-comment cider-eval-last-sexp
+                     cider-eval-last-sexp-and-replace cider-eval-list-at-point
+                     cider-eval-ns-form cider-eval-region
+                     cider-eval-sexp-at-point cider-eval-sexp-up-to-point
+                     cider-find-and-clear-repl-output
+                     cider-inspect-last-sexp cider-interrupt cider-javadoc
+                     cider-load-buffer cider-pop-back
+                     cider-pprint-eval-defun-at-point
+                     cider-pprint-eval-defun-to-comment
+                     cider-pprint-eval-last-sexp
+                     cider-pprint-eval-last-sexp-to-comment
+                     cider-quit cider-repl-require-repl-utils
+                     cider-repl-switch-to-other cider-restart
+                     cider-switch-to-repl-buffer cider-test-show-report
+                     cider-undef sesman-goto))
+    (unless (fboundp command)
+      (autoload command "cider" nil t)))
+  ;; Every code file uses these packages. Load one per idle step after startup,
+  ;; so that the first file does not wait for them and typing stays responsive.
+  (defun my/preload-when-idle (features)
+    "Load FEATURES one at a time while Emacs is idle."
+    (when features
+      (require (car features) nil t)
+      (run-with-idle-timer (time-add (or (current-idle-time) 0) 0.05) nil
+                           #'my/preload-when-idle (cdr features))))
+  (run-with-idle-timer 0.3 nil #'my/preload-when-idle
+                       '(yasnippet yasnippet-snippets smartparens-config flycheck
+                         company markdown-mode lsp-mode clojure-mode))
 
   (use-package fontaine
     :ensure t
