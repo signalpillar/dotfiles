@@ -2,6 +2,8 @@
 
 ## 2027-01-01
 
+* **Update**: `architecture/global-agent-skills` names the new owned skill `project-manager` and its link for Claude Code.
+  The skill starts, continues and hands over the role of a coordinator with sub-chats, in any tool or account.
 * **Add**: [Install, run and repair Emacs on macOS](playbooks/emacs-plus-macos.md). It records the tree-sitter crash, the commit pin and the login service.
 * **Update**: `Brewfile` installs `emacs-plus@32` again on a Mac with Xcode or Command Line Tools 26.0, and starts its service.
   `run_onchange_brew.sh.tmpl` trusts the `d12frosted/emacs-plus` tap and rebuilds an Emacs that does not start.

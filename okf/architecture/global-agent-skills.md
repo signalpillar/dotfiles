@@ -15,6 +15,8 @@ sources:
     resource: /dot_agents/skills/test-audit/SKILL.md
   - id: dot-claude-skills-symlink-adhoc-project
     resource: /dot_claude/skills/symlink_adhoc-project.tmpl
+  - id: dot-claude-skills-symlink-project-manager
+    resource: /dot_claude/skills/symlink_project-manager.tmpl
 ---
 
 # Global agent skills
@@ -28,7 +30,7 @@ Put skills written for this repo in `dot_agents/skills/`.
 
 Claude Code reads `~/.claude/skills/` only.
 To make it find an owned skill, add `dot_claude/skills/symlink_<name>.tmpl` with the target path.
-`adhoc-project` has this link.
+`adhoc-project` and `project-manager` have this link.
 
 ## Third-party skills
 
