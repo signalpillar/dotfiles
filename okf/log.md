@@ -2,6 +2,8 @@
 
 ## 2027-01-01
 
+* **Add**: [The sp-agentic layer](architecture/agent-shell-layer.md) runs Claude, Codex and OpenCode in Emacs with `agent-shell`.
+  `dot_config/mise/config.toml` installs the Claude and Codex adapters. The `overview` concept needs no change.
 * **Update**: `architecture/global-agent-skills` names the new owned skill `project-manager` and its link for Claude Code.
   The skill starts, continues and hands over the role of a coordinator with sub-chats, in any tool or account.
 * **Add**: [Install, run and repair Emacs on macOS](playbooks/emacs-plus-macos.md). It records the tree-sitter crash, the commit pin and the login service.

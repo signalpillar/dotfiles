@@ -206,6 +206,9 @@ This function should only modify configuration layer settings."
      ;; James Cherti terminal performance settings for vterm/eat/term.
      ;; See okf/architecture/term-speed-layer.md
      sp-term-speed
+     ;; Claude, Codex and OpenCode in native buffers.
+     ;; See okf/architecture/agent-shell-layer.md
+     sp-agentic
      sp-markdown-reader
      ;; spell-checking
      syntax-checking

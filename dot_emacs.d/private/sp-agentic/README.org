@@ -1,0 +1,41 @@
+#+TITLE: sp-agentic layer
+#+TAGS: layer|tools
+
+* Description
+This layer runs coding agents in native Emacs buffers with [[https://github.com/xenodium/agent-shell][agent-shell]].
+The agents use the Agent Client Protocol (ACP).
+
+It is a small subset of [[https://github.com/vv111y/spacemacs-agentic/tree/13302134f5c774dd96ed9442c64375012f450810][spacemacs-agentic]], commit =1330213=, GPL-3.0-or-later.
+
+** Features
+- A picker with Claude, Codex and OpenCode. Claude is preselected.
+- Transcripts and screenshots stay outside your repositories.
+
+* Install
+1. Run =mise install= to get the =claude-agent-acp= and =codex-acp= adapters.
+   OpenCode needs no adapter.
+2. Add =sp-agentic= to =dotspacemacs-configuration-layers=.
+3. Reload with ~SPC f e R~.
+4. If =shell-maker= was already installed, run =M-x package-upgrade RET shell-maker=.
+   Spacemacs does not update it, and =agent-shell= does not load with an old version.
+   The error is =Keyword argument :files-dir-name not one of=.
+5. Restart Emacs.
+
+* Configuration
+
+| Variable | Default | Purpose |
+|----------+---------+---------|
+| =sp-agentic-data-root= | =~/.local/state/agent-shell/= | Root for agent data |
+
+Each project gets the directory =<name>-<path hash>= below this root.
+
+* Key bindings
+
+| Key Binding | Command |
+|-------------+---------|
+| ~SPC $ A s s~ | Start or reuse a shell |
+| ~SPC $ A s n~ | Start a new shell |
+| ~SPC $ A s t~ | Show or hide the shell |
+| ~SPC $ A s h~ | Open the help menu |
+| ~SPC $ A s l~ | View ACP traffic |
+| ~C-<tab>~ | Cycle the session mode, in a shell |
