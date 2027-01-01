@@ -136,6 +136,10 @@ Apply these replacements for the steps in `implement-slice` and `share-with-team
 - Ticket: do not ask for one, and do not create a GitHub Issue.
   Leave the ticket key out of the branch name, the commit message and the PR title.
   The PR body holds the problem, the decisions and the acceptance cases.
+- Commit message: for a behaviour change, use `.github/pull_request_template.md` as the message body, also when there is no PR.
+  The subject is `<area>: <one-line change>`.
+  Write the message to a file and run `git commit -F <file>`, because the Git editor removes lines that start with `#`.
+  A small config, docs or typo commit needs only the subject.
 - `ready-for-release`: skip it, because there is no ticket.
 - Target env: the machine or browser where the owner uses the tool.
   Do not ask for dev or staging.
