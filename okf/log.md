@@ -6,6 +6,7 @@
 * **Update**: `Brewfile` installs `emacs-plus@32` again on a Mac with Xcode or Command Line Tools 26.0, and starts its service.
   `run_onchange_brew.sh.tmpl` trusts the `d12frosted/emacs-plus` tap and rebuilds an Emacs that does not start.
   `osx_brew_validate` checks that Emacs starts. The `overview` concept needs no change.
+* **Fix**: `Brewfile` skips the `rancher` cask on a Mac with Docker Desktop. The two casks conflict, and the failed install stopped `osx_brew_sync` before its validation.
 
 ## 2026-12-30
 

@@ -103,7 +103,9 @@ cask "opensuperwhisper"
 cask "tinycast" # https://github.com/abue-ammar/tinycast
 cask "nikitabobko/tap/aerospace" # tiling window manager, https://github.com/nikitabobko/AeroSpace
 cask "simplenote" # Electron build; the App Store build updates less often
-cask "rancher" # Rancher Desktop (container engine); set the container engine to dockerd (moby), not containerd
+# Rancher Desktop (container engine); set the container engine to dockerd (moby), not containerd.
+# Its cask conflicts with Docker Desktop, so a Mac with Docker Desktop skips it.
+cask "rancher" unless File.directory?("/Applications/Docker.app")
 
 # Fonts
 cask "font-jetbrains-mono-nerd-font"
