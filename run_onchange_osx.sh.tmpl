@@ -82,4 +82,12 @@ if [[ -d "$EMACS_APP_PATH" ]]; then
   fi
 fi
 
+# Emacs Client.app opens a frame in the running daemon.
+# Emacs.app starts a separate Emacs process.
+EMACS_CLIENT_APP_PATH="$(dirname "$EMACS_APP_PATH")/Emacs Client.app"
+if [[ -d "$EMACS_CLIENT_APP_PATH" ]] &&
+  [[ ! -e "/Applications/Emacs Client.app" || -L "/Applications/Emacs Client.app" ]]; then
+  ln -sfn "$EMACS_CLIENT_APP_PATH" "/Applications/Emacs Client.app"
+fi
+
 {{- end}}

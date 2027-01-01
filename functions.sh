@@ -477,8 +477,14 @@ function osx_brew_validate {
     brew doctor || echo "Homebrew reported advisory warnings; review them above."
 
     if brew list --formula emacs-plus@32 >/dev/null 2>&1; then
-        echo "Checking Emacs native compilation..."
         emacs_prefix="$(brew --prefix emacs-plus@32)"
+        echo "Checking that Emacs starts..."
+        if ! "$emacs_prefix/bin/emacs" --version >/dev/null; then
+            echo "Emacs does not start. If a library is missing, run: brew reinstall emacs-plus@32" >&2
+            return 1
+        fi
+
+        echo "Checking Emacs native compilation..."
         native_comp_dir="$(mktemp -d "${TMPDIR:-/tmp}/emacs-native-comp.XXXXXX")" || return 1
         native_comp_source="$native_comp_dir/native-comp-check.el"
         printf '%s\n' ';;; -*- lexical-binding: t; -*-' \

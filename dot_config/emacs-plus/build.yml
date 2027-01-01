@@ -1,0 +1,6 @@
+# Build configuration for the emacs-plus formula.
+# Without a pin, each build uses the newest commit of the Emacs master branch.
+# To update: change the commit, run `chezmoi apply ~/.config/emacs-plus/build.yml`,
+# then `brew reinstall emacs-plus@32`.
+revision:
+  "32": c548e090dde19a95635577ec23c0dc2288349af4

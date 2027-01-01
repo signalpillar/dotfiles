@@ -12,9 +12,12 @@ brew "mas"
 brew "neovim"
 # Keep the complete native-compilation toolchain explicit so dependencies are
 # retained and validated independently of formula transitions.
-# Paused. emacs-plus@32 builds from source and needs Xcode 26.0 or newer.
-# This Mac has Xcode 16.2.
-# brew "emacs-plus@32"
+# emacs-plus@32 builds from source and needs Xcode or Command Line Tools 26.0.
+# A Mac with older tools skips it. ~/.config/emacs-plus/build.yml pins the commit.
+# The service runs the Emacs daemon at login, for emacsclient.
+if [MacOS::Xcode.version, MacOS::CLT.version].any? { |version| version >= "26.0" }
+  brew "d12frosted/emacs-plus/emacs-plus@32", start_service: true
+end
 brew "gcc"
 brew "cmake"
 brew "libgccjit"

@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2027-01-01
+
+* **Add**: [Install, run and repair Emacs on macOS](playbooks/emacs-plus-macos.md). It records the tree-sitter crash, the commit pin and the login service.
+* **Update**: `Brewfile` installs `emacs-plus@32` again on a Mac with Xcode or Command Line Tools 26.0, and starts its service.
+  `run_onchange_brew.sh.tmpl` trusts the `d12frosted/emacs-plus` tap and rebuilds an Emacs that does not start.
+  `osx_brew_validate` checks that Emacs starts. The `overview` concept needs no change.
+
 ## 2026-12-28
 
 * **Update**: `AGENTS.md`. Make documents for people easy to scan, with tables, callouts, folded details and Mermaid diagrams. The `overview` concept needs no change.
